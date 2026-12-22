@@ -25,6 +25,7 @@ import {LiveSocket} from "phoenix_live_view"
 import {hooks as colocatedHooks} from "phoenix-colocated/rdmkit"
 import "phoenix-colocated/layercaker/public.js"
 import topbar from "../vendor/topbar"
+import rdmkitLive from "@brownerd/rdmkit/phoenix"
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 // the Layercaker admin's hooks (drag-to-reorder layers, resizable editor): only
@@ -35,9 +36,14 @@ const adminReady =
     ? import("phoenix-colocated/layercaker_admin").then((m) => Object.assign(hooks, m.hooks))
     : Promise.resolve()
 
+// rdmkit: the vertical grid, measured again after every LiveView patch. The dev
+// tools (",," shows the grid, "/" closes it) only in development.
+const rdmkit = rdmkitLive({dev: process.env.NODE_ENV !== "production"})
+
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
   params: {_csrf_token: csrfToken},
+  dom: rdmkit.dom(),
   hooks,
 })
 

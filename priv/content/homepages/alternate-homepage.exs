@@ -5,14 +5,14 @@
   layers: [
     %{
       data: %{
-        __type__: :homepage_headline,
-        headline: "Your alternate homepage",
-        subheading: "A second homepage, waiting on standby for the day you need one.",
-        background_color: "#15131f",
-        text_color: :light
+        __type__: :text_page_title,
+        heading: "Your alternate homepage",
+        subtitle: "A second homepage, waiting on standby for the day you need one.",
+        background_color: "night",
+        text_color: "white"
       }
     },
-    %{data: %{__type__: :text_section_heading, heading: "Why it's here"}},
+    %{data: %{__type__: :text_simple_section_heading, heading: "Why it's here"}},
     %{
       data: %{
         __type__: :text_content,
@@ -23,7 +23,7 @@
         """
       }
     },
-    %{data: %{__type__: :text_section_heading, heading: "How it works"}},
+    %{data: %{__type__: :text_simple_section_heading, heading: "How it works"}},
     %{
       data: %{
         __type__: :text_content,
@@ -36,7 +36,7 @@
         """
       }
     },
-    %{data: %{__type__: :text_section_heading, heading: "Don't need it?"}},
+    %{data: %{__type__: :text_simple_section_heading, heading: "Don't need it?"}},
     %{
       data: %{
         __type__: :text_content,

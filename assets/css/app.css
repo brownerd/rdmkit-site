@@ -1,15 +1,27 @@
 /* See the Tailwind configuration guide for advanced usage
    https://tailwindcss.com/docs/configuration */
 
+/* rdmkit's layer goes after Preflight (base) and before components and
+   utilities, so daisyUI, Layercaker's layers and every utility class win over it */
+@layer theme, base, rdm, components, utilities;
+
 @import "tailwindcss" source(none);
+/* Layercaker's default CSS, in the components layer: our CSS and Tailwind's
+   utilities win over it (its values come from Theme.vars in the root layout) */
+@import "../../../../../Layercaker/dev/layercaker/priv/css/layercaker.css" layer(components);
+/* rdmkit: the vertical grid (put class="rdm" on anything that holds prose) */
+@import "@brownerd/rdmkit/tailwind";
 @import "phoenix-colocated/rdmkit/colocated.css";
 @source "../css";
 @source "../js";
 @source "../../lib/rdmkit_web";
+@source "../../lib/rdmkit";
 /* Required for Tailwind to automatically pick up changes in colocated CSS files in dev */
 @source "../../_build/dev/phoenix-colocated/rdmkit/*/";
 @source "../../../../../Layercaker/dev/layercaker/lib";
 @source "../../../../../Layercaker/dev/layercaker/layercaker_admin/lib";
+@source "../../../../../Layercaker/dev/layercaker/priv/css";
+@source "../../config";
 
 /* A Tailwind plugin that makes "hero-#{ICON}" classes available.
    The heroicons installation itself is managed by your mix.exs */
@@ -91,6 +103,15 @@
   --border: 1.5px;
   --depth: 1;
   --noise: 0;
+}
+
+/* rdmkit's daisyUI bridge: daisyUI's components in whole rows (after daisyUI) */
+@import "@brownerd/rdmkit/tailwind/daisyui";
+
+/* one width for text: Layercaker's column (config :layercaker, :typography, cpl:),
+   without rdmkit's own 66ch limit on each paragraph inside it */
+.rdm {
+  --rdm-measure: none;
 }
 
 /* Add variants based on LiveView classes */

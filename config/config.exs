@@ -12,7 +12,11 @@ config :mdex_native, syntax_highlighter: :lumis
 config :layercaker,
   forms: [from: "My Site <no-reply@example.com>", delivery: Layercaker.Forms.Delivery.Log],
   markdown_rules: [:no_images, :no_headings, :no_tables, max_code_lines: 2],
-  settings: Rdmkit.Settings
+  settings: Rdmkit.Settings,
+  # rdmkit styles the prose in the editor's previews as on the page
+  preview_class: "rdm",
+  # the colors editors pick from (content stores the name)
+  color_palette: [night: "#15131f", white: "#ffffff"]
 
 config :rdmkit,
   generators: [timestamp_type: :utc_datetime]

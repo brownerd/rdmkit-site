@@ -1,0 +1,5 @@
+{
+  "dependencies": {
+    "@brownerd/rdmkit": "0.1.1"
+  }
+}

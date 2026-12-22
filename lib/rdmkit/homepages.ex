@@ -6,7 +6,7 @@ defmodule Rdmkit.Homepages do
     otp_app: :rdmkit,
     public_path: "/",
     homepage: "home",
-    new_layers: [:homepage_headline, :text_content]
+    new_layers: [:text_page_title, :text_content]
 
   @doc "The homepage serving `/` now: a live campaign, else the default."
   def home!, do: live!()

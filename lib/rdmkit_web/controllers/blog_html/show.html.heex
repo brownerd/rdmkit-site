@@ -1,5 +1,5 @@
-<main class="mx-auto max-w-4xl px-4 py-10">
-  <h1 class="text-3xl font-bold">{@page.title}</h1>
+<%!-- rdm: everything inside sits on rdmkit's vertical grid. The h1 is the Page Title layer --%>
+<main id="main-content" class="rdm">
   <%= for layer <- @page.layers, layer.data.visibility == :visible do %>
     {layerify_page(layer.data, @conn, @page)}
   <% end %>

@@ -76,4 +76,11 @@ defmodule RdmkitWeb.Router do
     require Layercaker.Router
     Layercaker.Router.layercaker_forms()
   end
+
+  # the last route: a page of the pages collection, at /:slug (mix layercaker.gen.pages)
+  scope "/", RdmkitWeb do
+    pipe_through :browser
+
+    get "/:slug", PagesController, :show
+  end
 end
