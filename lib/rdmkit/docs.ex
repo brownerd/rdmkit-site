@@ -7,6 +7,8 @@ defmodule Rdmkit.Docs do
     schema: Rdmkit.Docs.Doc,
     path: "priv/content/docs",
     otp_app: :rdmkit,
+    # a new entry starts with these: its title is the page's h1
+    new_layers: [:text_page_title, :text_content],
     public_path: "/docs/:slug",
     order: :custom,
     config: {:rdmkit, :doc_path}

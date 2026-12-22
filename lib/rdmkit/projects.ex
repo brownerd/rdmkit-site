@@ -7,6 +7,8 @@ defmodule Rdmkit.Projects do
     schema: Rdmkit.Projects.Project,
     path: "priv/content/projects",
     otp_app: :rdmkit,
+    # a new entry starts with these: its title is the page's h1
+    new_layers: [:text_page_title, :text_content],
     public_path: "/work/:slug",
     order: :custom,
     config: {:rdmkit, :project_path}

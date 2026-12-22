@@ -7,6 +7,8 @@ defmodule Rdmkit.Authors do
     schema: Rdmkit.Authors.Author,
     path: "priv/content/authors",
     otp_app: :rdmkit,
+    # a new entry starts with these: its title is the page's h1
+    new_layers: [:text_page_title, :text_content],
     public_path: "/authors/:slug",
     order: :title,
     config: {:rdmkit, :author_path}

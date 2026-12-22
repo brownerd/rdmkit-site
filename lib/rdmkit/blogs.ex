@@ -7,6 +7,8 @@ defmodule Rdmkit.Blogs do
     schema: Rdmkit.Blogs.Blog,
     path: "priv/content/blogs",
     otp_app: :rdmkit,
+    # a new entry starts with these: its title is the page's h1
+    new_layers: [:text_page_title, :text_content],
     public_path: "/blog/:slug",
     order: :newest,
     config: {:rdmkit, :blog_path},
