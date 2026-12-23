@@ -145,3 +145,16 @@
   margin-block-start: 2rlh;
   text-shadow: 3px 3px 3px rgba(0, 0, 0, 0.02);
 }
+
+/* The newsletter: indigo (Layercaker's own are in the page's colors) */
+.lc-ui-newsletter__layer {
+  --lc-newsletter-bg: #eef2ff;
+  --lc-newsletter-fg: #1e1b4b;
+  --lc-newsletter-button-bg: #3730a3;
+  --lc-newsletter-button-fg: #fff;
+  --lc-newsletter-field-bg: #fff;
+  --lc-newsletter-field-fg: #111;
+}
+.lc-ui-newsletter__input {
+  border-color: #6b7280;
+}
