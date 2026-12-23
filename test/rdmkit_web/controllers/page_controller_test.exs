@@ -26,4 +26,15 @@ defmodule RdmkitWeb.PageControllerTest do
       assert Enum.count(LazyHTML.query(document, "main.rdm + footer")) == 1
     end
   end
+
+  test "Docs, Work and Blog list their entries", %{conn: conn} do
+    for {path, entry} <- [
+          {"/docs", "/docs/first-doc"},
+          {"/work", "/work/first-project"},
+          {"/blog", "/blog/first-blog"}
+        ] do
+      document = conn |> get(path) |> html_response(200) |> LazyHTML.from_document()
+      assert Enum.count(LazyHTML.query(document, ~s(main a[href="#{entry}"]))) > 0
+    end
+  end
 end
