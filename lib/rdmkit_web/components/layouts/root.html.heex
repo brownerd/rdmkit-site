@@ -4,7 +4,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="csrf-token" content={get_csrf_token()} />
-    <.live_title default="Rdmkit" suffix=" · Rdmkit" phx-no-format>{assigns[:page_title] || (assigns[:page] && Layercaker.Components.SEO.title(@page))}</.live_title>
+    <%!-- the title, description and link preview of the page shown, from its SEO fields --%>
+    <Layercaker.Components.SEO.head
+      conn={@conn}
+      page={assigns[:page]}
+      page_title={assigns[:page_title]}
+      default="Rdmkit"
+    />
+    <Layercaker.Components.Favicon.links />
     <%!-- the theme's CSS variables (palette, heading sizes, line width) from config --%>
     <Layercaker.Components.Theme.vars />
     <link phx-track-static rel="stylesheet" href={~p"/assets/css/app.css"} />
