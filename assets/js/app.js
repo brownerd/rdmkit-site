@@ -38,7 +38,7 @@ const adminReady =
 
 // rdmkit: the vertical grid, measured again after every LiveView patch. The dev
 // tools (",," shows the grid, "/" closes it) only in development.
-const rdmkit = rdmkitLive({dev: process.env.NODE_ENV !== "production"})
+const rdmkit = rdmkitLive({dev: process.env.NODE_ENV !== "production", grid: {target: "#entry-preview, #settings-preview, body:not(:has(#settings-preview)) .lc-shell"}})
 
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
@@ -51,6 +51,12 @@ const liveSocket = new LiveSocket("/live", Socket, {
 topbar.config({barColors: {0: "#29d"}, shadowColor: "rgba(0, 0, 0, .3)"})
 window.addEventListener("phx:page-loading-start", _info => topbar.show(300))
 window.addEventListener("phx:page-loading-stop", _info => topbar.hide())
+
+// the grid is drawn in one page's element, so it closes on the way to another page
+// (there's no grid to close in production)
+window.addEventListener("phx:page-loading-start", ({detail}) => {
+  if (detail?.kind === "redirect") rdmkit.tools.vrt?.closeGrid()
+})
 
 // connect if there are any LiveViews on the page
 adminReady.then(() => liveSocket.connect())
