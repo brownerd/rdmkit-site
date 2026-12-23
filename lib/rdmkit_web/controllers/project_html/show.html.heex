@@ -1,6 +1,9 @@
-<%!-- rdm: everything inside sits on rdmkit's vertical grid. The h1 is the Page Title layer --%>
-<main id="main-content" class="rdm">
-  <%= for layer <- @page.layers, layer.data.visibility == :visible do %>
-    {layerify_page(layer.data, @conn, @page)}
-  <% end %>
-</main>
+<%!-- the site's nav and footer (the admin's Settings) around the page --%>
+<Layercaker.Components.SiteFrame.site_frame current={@conn.request_path}>
+  <%!-- rdm: everything inside sits on rdmkit's vertical grid. The h1 is the Page Title layer --%>
+  <main id="main-content" class="rdm">
+    <%= for layer <- @page.layers, layer.data.visibility == :visible do %>
+      {layerify_page(layer.data, @conn, @page)}
+    <% end %>
+  </main>
+</Layercaker.Components.SiteFrame.site_frame>

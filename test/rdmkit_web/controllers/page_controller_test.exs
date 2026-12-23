@@ -17,4 +17,13 @@ defmodule RdmkitWeb.PageControllerTest do
   test "GET /:slug is a 404 for an offline page", %{conn: conn} do
     assert_error_sent 404, fn -> get(conn, ~p"/newsletter") end
   end
+
+  test "every page has the site's nav and footer", %{conn: conn} do
+    for path <- ["/", "/welcome", "/docs/first-doc", "/blog/first-blog", "/work/first-project"] do
+      document = conn |> get(path) |> html_response(200) |> LazyHTML.from_document()
+
+      assert Enum.count(LazyHTML.query(document, "header nav a")) == 4
+      assert Enum.count(LazyHTML.query(document, "main.rdm + footer")) == 1
+    end
+  end
 end
