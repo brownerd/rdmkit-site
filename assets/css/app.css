@@ -126,3 +126,22 @@
 [data-phx-session], [data-phx-teleported-src] { display: contents }
 
 /* This file is for your main application CSS */
+
+/* Quotes: large pink italics (Layercaker's own quotes are smaller, in the page's colors) */
+.lc-text-quote__layer {
+  --lc-quote-bg: #fdf2f8;
+  --lc-quote-fg: #9d174d; /* 7.2:1 on the background */
+  --lc-quote-size: var(--rdm-step-4);
+  --lc-quote-width: 80%;
+}
+.lc-text-quote__text {
+  font-weight: 100;
+  text-wrap: pretty;
+}
+.lc-text-quote__author {
+  color: inherit;
+  font-size: var(--rdm-step-1);
+  font-weight: 100;
+  margin-block-start: 2rlh;
+  text-shadow: 3px 3px 3px rgba(0, 0, 0, 0.02);
+}
