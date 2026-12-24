@@ -1,6 +1,6 @@
 defmodule RdmkitWeb.DocHTML do
   use RdmkitWeb, :html
-  # layerify_page/1 renders any registered layer with its own component
+  # layerify_layers/2 draws a page's layers, each with its own component
   # (or the registry's :components override)
   use Layercaker.LayerDataToComponent, registry: Rdmkit.Layers
 
