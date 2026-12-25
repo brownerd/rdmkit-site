@@ -26,6 +26,10 @@ import {hooks as colocatedHooks} from "phoenix-colocated/rdmkit"
 import "phoenix-colocated/layercaker/public.js"
 import topbar from "../vendor/topbar"
 import rdmkitLive from "@brownerd/rdmkit/phoenix"
+import {CONTROLS, pageTools} from "./page_tools"
+import gridLab from "./grid_lab"
+import typeLesson from "./type_lesson"
+import elementSheet from "./element_sheet"
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 // the Layercaker admin's hooks (drag-to-reorder layers, resizable editor): only
@@ -36,9 +40,22 @@ const adminReady =
     ? import("phoenix-colocated/layercaker_admin").then((m) => Object.assign(hooks, m.hooks))
     : Promise.resolve()
 
-// rdmkit: the vertical grid, measured again after every LiveView patch. The dev
-// tools (",," shows the grid, "/" closes it) only in development.
-const rdmkit = rdmkitLive({dev: process.env.NODE_ENV !== "production", grid: {target: "#entry-preview, #settings-preview, body:not(:has(#settings-preview)) .lc-shell"}})
+// rdmkit: the vertical grid, measured again after every LiveView patch. Its dev tools
+// (",," shows the grid, "/" closes it) are on in production too: this is rdmkit's own site,
+// and trying them on it is the point.
+const rdmkit = rdmkitLive({
+  dev: true,
+  grid: {
+    target: "#entry-preview, #settings-preview, body:not(:has(#settings-preview)) .lc-shell",
+    aboveColor: "#b83547",
+    belowColor: "#b83547",
+  },
+  check: {skip: CONTROLS},
+})
+pageTools(rdmkit.tools)
+gridLab()
+typeLesson(rdmkit.tools)
+elementSheet()
 
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
@@ -48,14 +65,13 @@ const liveSocket = new LiveSocket("/live", Socket, {
 })
 
 // Show progress bar on live navigation and form submits
-topbar.config({barColors: {0: "#29d"}, shadowColor: "rgba(0, 0, 0, .3)"})
+topbar.config({barColors: {0: "#f3a002"}, shadowColor: "rgba(0, 0, 0, .3)"})
 window.addEventListener("phx:page-loading-start", _info => topbar.show(300))
 window.addEventListener("phx:page-loading-stop", _info => topbar.hide())
 
 // the grid is drawn in one page's element, so it closes on the way to another page
-// (there's no grid to close in production)
 window.addEventListener("phx:page-loading-start", ({detail}) => {
-  if (detail?.kind === "redirect") rdmkit.tools.vrt?.closeGrid()
+  if (detail?.kind === "redirect") rdmkit.tools.vrt.closeGrid()
 })
 
 // connect if there are any LiveViews on the page

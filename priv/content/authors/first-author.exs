@@ -2,7 +2,7 @@
   title: "First author",
   metadata: %{
     date_created: ~N[2026-12-19 11:52:17],
-    status: :online
+    status: :offline
   },
   seo: %{
     description: "A sample author for Authors: edit it, or delete it, in the admin."

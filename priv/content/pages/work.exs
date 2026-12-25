@@ -3,7 +3,7 @@
   slug: "work",
   metadata: %{
     date_created: ~N[2026-12-22 19:00:00],
-    status: :online
+    status: :offline
   },
   seo: %{
     description: "Everything in Work."

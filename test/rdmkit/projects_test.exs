@@ -6,8 +6,7 @@ defmodule Rdmkit.ProjectsTest do
     assert Rdmkit.Projects.order() == :custom
   end
 
-  test "its page renders", %{conn: conn} do
-    html = conn |> get("/work/first-project") |> html_response(200)
-    assert html =~ "First project"
+  test "the starter entry is offline", %{conn: conn} do
+    assert_error_sent 404, fn -> get(conn, "/work/first-project") end
   end
 end

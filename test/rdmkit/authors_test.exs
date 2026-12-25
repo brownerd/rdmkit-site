@@ -6,8 +6,7 @@ defmodule Rdmkit.AuthorsTest do
     assert Rdmkit.Authors.order() == :title
   end
 
-  test "its page renders", %{conn: conn} do
-    html = conn |> get("/authors/first-author") |> html_response(200)
-    assert html =~ "First author"
+  test "the starter entry is offline", %{conn: conn} do
+    assert_error_sent 404, fn -> get(conn, "/authors/first-author") end
   end
 end

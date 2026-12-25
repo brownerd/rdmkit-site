@@ -15,6 +15,7 @@ config :rdmkit, RdmkitWeb.Endpoint,
   debug_errors: true,
   secret_key_base: "hkmmXfPbIRGZ5Oi+izjoZ1Rj4/Gt2G7nf5yQNsosT88smHrLgEsCN4xakJUxJypr",
   watchers: [
+    layercaker: {Layercaker.ThemeWatcher, :run, []},
     esbuild: {Esbuild, :install_and_run, [:rdmkit, ~w(--sourcemap=inline --watch)]},
     tailwind: {Tailwind, :install_and_run, [:rdmkit, ~w(--watch)]}
   ]

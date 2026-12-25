@@ -1,0 +1,237 @@
+/* Generated from config/theme.exs by mix layercaker.gen.theme: change that file and
+   run it again, since changes made here are lost. What app.css sets after importing
+   this wins over it. */
+
+@theme {
+  --color-paper: #deddd9;
+  --color-bone: #eceae6;
+  --color-silver: #c3c0b9;
+  --color-ink: #151515;
+  --color-graphite: #2a2927;
+  --color-amber: #f3a002;
+  --color-label-blue: #2f5d82;
+  --color-lamp: #b83547;
+  --color-board: #174409;
+  --color-white: #ffffff;
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html,
+  [data-theme="light"][data-theme] {
+    --color-primary: #151515;
+    --color-primary-content: #ffffff;
+    --color-secondary: #f3a002;
+    --color-secondary-content: #111111;
+    --color-accent: #f3a002;
+    --color-accent-content: #111111;
+    --color-neutral: #2a2927;
+    --color-neutral-content: #ffffff;
+    --color-success: #174409;
+    --color-success-content: #ffffff;
+    --color-warning: #f3a002;
+    --color-warning-content: #111111;
+    --color-error: #b83547;
+    --color-error-content: #ffffff;
+    --color-base-100: #deddd9;
+    --color-base-200: #c3c0b9;
+    --color-base-300: #aeaba4;
+    --color-base-content: #151515;
+    --radius-selector: 0rem;
+    --radius-field: 0rem;
+    --radius-box: 0rem;
+  }
+}
+
+@layer base {
+  html {
+    font-size: var(--rdm-font-size);
+    line-height: var(--rdm-leading);
+  }
+  ::selection {
+    background-color: #f3a002;
+    color: #111111;
+  }
+  .lc-ui-container ::selection {
+    background-color: var(--lc-container-fg);
+    color: var(--lc-container-bg);
+  }
+}
+
+:root {
+  --rdm-font-body: var(--font-sans);
+  --rdm-font-heading: var(--font-heading);
+  --rdm-font-mono: var(--font-mono);
+  --rdm-font-size: 112.5%;
+  --lc-preview-zoom: 1.125;
+  --rdm-leading: 1.5;
+  --rdm-scale: 1.5;
+  --rdm-scale-small: 1.25;
+  --rdm-step--1: 0.8rem;
+  --rdm-step-1: clamp(1.25rem, 1.1667rem + 0.4167vw, 1.5rem);
+  --rdm-step-2: clamp(1.5625rem, 1.3333rem + 1.1458vw, 2.25rem);
+  --rdm-step-3: clamp(1.9531rem, 1.4792rem + 2.3698vw, 3.375rem);
+  --rdm-step-4: clamp(2.4414rem, 1.5677rem + 4.3685vw, 5.0625rem);
+  --rdm-step-5: clamp(3.0518rem, 1.5378rem + 7.57vw, 7.5938rem);
+  --rdm-measure: none;
+  --lc-button-bg: var(--color-primary);
+  --lc-button-fg: var(--color-primary-content);
+  --lc-form-accent: var(--color-primary);
+  --lc-form-accent-fg: var(--color-primary-content);
+  --lc-newsletter-button-bg: var(--color-primary);
+  --lc-newsletter-button-fg: var(--color-primary-content);
+  --lc-newsletter-bg: color-mix(in oklab, var(--color-primary) 10%, var(--color-base-100, #fff));
+  --lc-newsletter-fg: color-mix(in oklab, var(--color-primary) 25%, var(--color-base-content, #111));
+  --lc-primary-text: light-dark(oklch(from var(--color-primary) min(l, 0.48) c h), oklch(from var(--color-primary) max(l, 0.75) c h));
+  --lc-button-secondary-bg: var(--color-secondary);
+  --lc-button-secondary-fg: var(--color-secondary-content);
+  --lc-button-secondary-hover: color-mix(in oklab, var(--color-secondary) 85%, var(--color-secondary-content));
+  --lc-quote-bg: color-mix(in oklab, var(--color-accent) 10%, var(--color-base-100, #fff));
+  --lc-quote-fg: color-mix(in oklab, var(--color-accent) 40%, var(--color-base-content, #111));
+  --lc-search-mark-color: var(--color-accent);
+  --lc-form-ok: color-mix(in oklab, var(--color-success) 45%, var(--color-base-content, #111));
+  --lc-disclaimer-bg: color-mix(in oklab, var(--color-warning) 18%, var(--color-base-100, #fff));
+  --lc-disclaimer-fg: color-mix(in oklab, var(--color-warning) 35%, var(--color-base-content, #111));
+  --lc-form-error: color-mix(in oklab, var(--color-error) 60%, var(--color-base-content, #111));
+  --lc-button-radius: 0rem;
+  --lc-form-radius: 0rem;
+  --lc-newsletter-radius: 0rem;
+  --lc-search-radius: 0rem;
+  --lc-image-radius: 0px;
+}
+
+@layer components {
+  .lc-ui-container {
+    --lc-button-bg: initial;
+    --lc-button-fg: initial;
+    --lc-form-accent: initial;
+    --lc-form-accent-fg: initial;
+    --lc-newsletter-button-bg: initial;
+    --lc-newsletter-button-fg: initial;
+    --lc-primary-text: initial;
+    --lc-button-secondary-bg: initial;
+    --lc-button-secondary-fg: initial;
+    --lc-button-secondary-hover: initial;
+    --lc-form-ok: initial;
+    --lc-form-error: initial;
+  }
+
+  .lc-heading {
+    font-family: var(--font-heading);
+  }
+}
+
+@layer components {
+  pre.lumis,
+  .lc-code__layer {
+    --code-ink: #151515;
+    --code-amber: #f3a002;
+    --lc-code-fg: #e6e3dd;
+    --lc-code-bg: var(--code-ink);
+  }
+
+  pre.lumis {
+    color: var(--lc-code-fg, inherit);
+    background-color: var(--lc-code-bg, transparent);
+  }
+
+  pre.lumis .l-attribute,
+  pre.lumis .l-attribute-builtin,
+  pre.lumis .l-constructor,
+  pre.lumis .l-function,
+  pre.lumis .l-function-builtin,
+  pre.lumis .l-function-call,
+  pre.lumis .l-function-macro,
+  pre.lumis .l-function-method,
+  pre.lumis .l-function-method-call,
+  pre.lumis .l-tag-attribute {
+    color: #f2e6cf;
+  }
+
+  pre.lumis .l-boolean,
+  pre.lumis .l-constant,
+  pre.lumis .l-constant-builtin,
+  pre.lumis .l-constant-macro,
+  pre.lumis .l-module,
+  pre.lumis .l-module-builtin,
+  pre.lumis .l-number,
+  pre.lumis .l-number-float,
+  pre.lumis .l-type,
+  pre.lumis .l-type-builtin,
+  pre.lumis .l-type-definition,
+  pre.lumis .l-variable-builtin {
+    color: #f0909c;
+  }
+
+  pre.lumis .l-character,
+  pre.lumis .l-character-special,
+  pre.lumis .l-diff-plus,
+  pre.lumis .l-markup-link,
+  pre.lumis .l-markup-link-label,
+  pre.lumis .l-markup-link-url,
+  pre.lumis .l-markup-raw,
+  pre.lumis .l-markup-raw-block,
+  pre.lumis .l-string,
+  pre.lumis .l-string-documentation,
+  pre.lumis .l-string-escape,
+  pre.lumis .l-string-regexp,
+  pre.lumis .l-string-special,
+  pre.lumis .l-string-special-path,
+  pre.lumis .l-string-special-symbol,
+  pre.lumis .l-string-special-uri,
+  pre.lumis .l-string-special-url {
+    color: #9cc3e0;
+  }
+
+  pre.lumis .l-comment,
+  pre.lumis .l-comment-documentation,
+  pre.lumis .l-comment-error,
+  pre.lumis .l-comment-hint,
+  pre.lumis .l-comment-note,
+  pre.lumis .l-comment-todo,
+  pre.lumis .l-comment-warning,
+  pre.lumis .l-markup-quote {
+    color: #9a968d;
+    font-style: italic;
+  }
+
+  pre.lumis .l-diff-minus,
+  pre.lumis .l-keyword,
+  pre.lumis .l-keyword-conditional,
+  pre.lumis .l-keyword-conditional-ternary,
+  pre.lumis .l-keyword-coroutine,
+  pre.lumis .l-keyword-debug,
+  pre.lumis .l-keyword-directive,
+  pre.lumis .l-keyword-directive-define,
+  pre.lumis .l-keyword-exception,
+  pre.lumis .l-keyword-export,
+  pre.lumis .l-keyword-function,
+  pre.lumis .l-keyword-import,
+  pre.lumis .l-keyword-modifier,
+  pre.lumis .l-keyword-operator,
+  pre.lumis .l-keyword-repeat,
+  pre.lumis .l-keyword-return,
+  pre.lumis .l-keyword-type,
+  pre.lumis .l-markup-heading,
+  pre.lumis .l-markup-heading-1,
+  pre.lumis .l-markup-heading-2,
+  pre.lumis .l-markup-heading-3,
+  pre.lumis .l-markup-heading-4,
+  pre.lumis .l-markup-heading-5,
+  pre.lumis .l-markup-heading-6,
+  pre.lumis .l-tag,
+  pre.lumis .l-tag-builtin {
+    color: var(--code-amber);
+  }
+
+  pre.lumis .l-operator,
+  pre.lumis .l-punctuation,
+  pre.lumis .l-punctuation-bracket,
+  pre.lumis .l-punctuation-delimiter,
+  pre.lumis .l-punctuation-special,
+  pre.lumis .l-tag-delimiter {
+    color: #aeaba4;
+  }
+}

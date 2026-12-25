@@ -2,12 +2,12 @@ defmodule Rdmkit.DocsTest do
   use RdmkitWeb.ConnCase
 
   test "loads its entries" do
-    assert %{title: "First doc"} = Rdmkit.Docs.get("first-doc")
+    assert %{title: "The grid"} = Rdmkit.Docs.get("the-grid")
     assert Rdmkit.Docs.order() == :custom
   end
 
   test "its page renders", %{conn: conn} do
-    html = conn |> get("/docs/first-doc") |> html_response(200)
-    assert html =~ "First doc"
+    document = conn |> get("/docs/the-grid") |> html_response(200) |> LazyHTML.from_document()
+    assert LazyHTML.text(LazyHTML.query(document, "main.rdm h1")) =~ "The grid"
   end
 end

@@ -94,7 +94,7 @@ defmodule Rdmkit.MixProject do
       # fetches the packages the project asks for, then starts the site
       start: ["deps.get", "phx.server"],
       "assets.setup": ["tailwind.install --if-missing", "esbuild.install --if-missing"],
-      "assets.build": ["compile", "tailwind rdmkit", "esbuild rdmkit"],
+      "assets.build": ["compile", "layercaker.gen.theme", "tailwind rdmkit", "esbuild rdmkit"],
       "assets.deploy": [
         "tailwind rdmkit --minify",
         "esbuild rdmkit --minify",

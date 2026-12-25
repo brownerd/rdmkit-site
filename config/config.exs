@@ -14,9 +14,10 @@ config :layercaker,
   markdown_rules: [:no_images, :no_headings, :no_tables, max_code_lines: 2],
   settings: Rdmkit.Settings,
   # rdmkit styles the prose in the editor's previews as on the page
-  preview_class: "rdm",
-  # the colors editors pick from (content stores the name)
-  color_palette: [night: "#15131f", white: "#ffffff"]
+  preview_class: "rdm"
+
+# the site's look: colors, fonts, type (config/theme.exs)
+config :layercaker, Config.Reader.read!(Path.expand("theme.exs", __DIR__))[:layercaker]
 
 config :rdmkit,
   generators: [timestamp_type: :utc_datetime]

@@ -2,7 +2,7 @@
   title: "First doc",
   metadata: %{
     date_created: ~N[2026-12-19 11:52:19],
-    status: :online
+    status: :offline
   },
   seo: %{
     description: "A sample doc for Docs: edit it, or delete it, in the admin."

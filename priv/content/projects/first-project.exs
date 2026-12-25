@@ -2,7 +2,7 @@
   title: "First project",
   metadata: %{
     date_created: ~N[2026-12-19 11:52:21],
-    status: :online
+    status: :offline
   },
   seo: %{
     description: "A sample project for Projects: edit it, or delete it, in the admin."

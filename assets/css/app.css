@@ -33,43 +33,7 @@
 }
 
 /* daisyUI theme plugin.
-  We ship with two themes, a light one inspired on Phoenix colors and a dark one inspired
-  on Elixir colors. Build your own at: https://daisyui.com/theme-generator/ */
-@plugin "daisyui/packages/bundle/daisyui-theme" {
-  name: "dark";
-  default: false;
-  prefersdark: true;
-  color-scheme: "dark";
-  --color-base-100: oklch(30.33% 0.016 252.42);
-  --color-base-200: oklch(25.26% 0.014 253.1);
-  --color-base-300: oklch(20.15% 0.012 254.09);
-  --color-base-content: oklch(97.807% 0.029 256.847);
-  --color-primary: oklch(58% 0.233 277.117);
-  --color-primary-content: oklch(96% 0.018 272.314);
-  --color-secondary: oklch(58% 0.233 277.117);
-  --color-secondary-content: oklch(96% 0.018 272.314);
-  --color-accent: oklch(60% 0.25 292.717);
-  --color-accent-content: oklch(96% 0.016 293.756);
-  --color-neutral: oklch(37% 0.044 257.287);
-  --color-neutral-content: oklch(98% 0.003 247.858);
-  --color-info: oklch(58% 0.158 241.966);
-  --color-info-content: oklch(97% 0.013 236.62);
-  --color-success: oklch(60% 0.118 184.704);
-  --color-success-content: oklch(98% 0.014 180.72);
-  --color-warning: oklch(66% 0.179 58.318);
-  --color-warning-content: oklch(98% 0.022 95.277);
-  --color-error: oklch(58% 0.253 17.585);
-  --color-error-content: oklch(96% 0.015 12.422);
-  --radius-selector: 0.25rem;
-  --radius-field: 0.25rem;
-  --radius-box: 0.5rem;
-  --size-selector: 0.21875rem;
-  --size-field: 0.21875rem;
-  --border: 1.5px;
-  --depth: 1;
-  --noise: 0;
-}
-
+  One theme, on paper. Its colors come from config/theme.exs (theme.css, below) */
 @plugin "daisyui/packages/bundle/daisyui-theme" {
   name: "light";
   default: true;
@@ -108,6 +72,11 @@
 /* rdmkit's daisyUI bridge: daisyUI's components in whole rows (after daisyUI) */
 @import "@brownerd/rdmkit/tailwind/daisyui";
 
+/* the site's look, written from config/theme.exs by mix layercaker.gen.theme */
+@import "./theme.css";
+@import "./fonts.css";
+@import "./site.css";
+
 /* one width for text: Layercaker's column (config :layercaker, :typography, cpl:),
    without rdmkit's own 66ch limit on each paragraph inside it */
 .rdm {
@@ -126,35 +95,3 @@
 [data-phx-session], [data-phx-teleported-src] { display: contents }
 
 /* This file is for your main application CSS */
-
-/* Quotes: large pink italics (Layercaker's own quotes are smaller, in the page's colors) */
-.lc-text-quote__layer {
-  --lc-quote-bg: #fdf2f8;
-  --lc-quote-fg: #9d174d; /* 7.2:1 on the background */
-  --lc-quote-size: var(--rdm-step-4);
-  --lc-quote-width: 80%;
-}
-.lc-text-quote__text {
-  font-weight: 100;
-  text-wrap: pretty;
-}
-.lc-text-quote__author {
-  color: inherit;
-  font-size: var(--rdm-step-1);
-  font-weight: 100;
-  margin-block-start: 2rlh;
-  text-shadow: 3px 3px 3px rgba(0, 0, 0, 0.02);
-}
-
-/* The newsletter: indigo (Layercaker's own are in the page's colors) */
-.lc-ui-newsletter__layer {
-  --lc-newsletter-bg: #eef2ff;
-  --lc-newsletter-fg: #1e1b4b;
-  --lc-newsletter-button-bg: #3730a3;
-  --lc-newsletter-button-fg: #fff;
-  --lc-newsletter-field-bg: #fff;
-  --lc-newsletter-field-fg: #111;
-}
-.lc-ui-newsletter__input {
-  border-color: #6b7280;
-}

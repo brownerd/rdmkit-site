@@ -2,7 +2,7 @@
   title: "First blog",
   metadata: %{
     date_created: ~N[2026-12-19 11:52:15],
-    status: :online
+    status: :offline
   },
   seo: %{
     description: "A sample blog for Blogs: edit it, or delete it, in the admin."
