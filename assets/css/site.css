@@ -24,17 +24,7 @@
 }
 
 @layer base {
-  .sw-page > * {
-    --sw-page: 100cqi;
-
-    /* config/theme.exs's type sizes, from the page's width (the same numbers as theme.css:
-       test/rdmkit/preview_css_test.exs) */
-    --rdm-step-1: clamp(1.25rem, 1.1667rem + 0.004167 * var(--sw-page), 1.5rem);
-    --rdm-step-2: clamp(1.5625rem, 1.3333rem + 0.011458 * var(--sw-page), 2.25rem);
-    --rdm-step-3: clamp(1.9531rem, 1.4792rem + 0.023698 * var(--sw-page), 3.375rem);
-    --rdm-step-4: clamp(2.4414rem, 1.5677rem + 0.043685 * var(--sw-page), 5.0625rem);
-    --rdm-step-5: clamp(3.0518rem, 1.5378rem + 0.0757 * var(--sw-page), 7.5938rem);
-  }
+  .sw-page > * { --sw-page: 100cqi; }
 
   :root,
   .sw-page > * {
