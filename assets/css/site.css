@@ -975,11 +975,8 @@
     font-size: min(0.31 * var(--sw-page), 30rem);
     letter-spacing: -0.06em;
     line-height: 1;
-    /* white plates let the amber and the photo show through */
-    text-shadow:
-      -0.03em 0.03em 0 rgb(255 255 255 / 0.45),
-      -0.06em 0.06em 0 rgb(255 255 255 / 0.25),
-      -0.09em 0.09em 0 rgb(255 255 255 / 0.12);
+    /* flat, without the other titles' plates */
+    text-shadow: none;
   }
 
   /* trimmed to its capitals (above), so the lines are set tighter than solid */
