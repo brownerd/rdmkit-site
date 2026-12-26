@@ -1,0 +1,158 @@
+/*
+ * rdmkit for Tailwind CSS v4
+ *
+ *   @layer theme, base, rdm, components, utilities;   (first, so rdmkit sits between
+ *                                                      Preflight and your components)
+ *   @import "tailwindcss";
+ *   @import "@brownerd/rdmkit/tailwind";
+ *
+ * Preflight resets headings, lists and margins in the base layer. rdmkit goes in its
+ * own layer after base, so its typesetting wins over Preflight, while component
+ * classes (daisyUI) and every utility still win over rdmkit.
+ *
+ * Put class="rdm" on anything that holds prose. Outside .rdm, use the utilities below.
+ */
+
+@import "../src/rdmkit.css" layer(rdm);
+
+/* Preflight also removes the markers of <ol type="a">. HTML ignores the case of `type`
+   in selectors, so A and I look like a and i except where the browser supports the `s`
+   flag. For capitals everywhere, use list-[upper-alpha] or list-[upper-roman]. */
+@layer rdm.rdm.flow {
+  :where(.rdm) :where(ol[type="1"]) {
+    list-style: decimal;
+  }
+
+  :where(.rdm) :where(ol[type="a"]) {
+    list-style: lower-alpha;
+  }
+
+  :where(.rdm) :where(ol[type="i"]) {
+    list-style: lower-roman;
+  }
+
+  :where(.rdm) :where(ol[type="A" s]) {
+    list-style: upper-alpha;
+  }
+
+  :where(.rdm) :where(ol[type="I" s]) {
+    list-style: upper-roman;
+  }
+}
+
+/* Every text size gets a line height in whole rows. Tailwind's own leading-* still
+   overrides it (use leading-rlh-* to stay on the grid). */
+@theme {
+  --text-xs--line-height: 1rlh;
+  --text-sm--line-height: 1rlh;
+  --text-base--line-height: 1rlh;
+  --text-lg--line-height: 1rlh;
+  --text-xl--line-height: var(--rdm-heading-line-height);
+  --text-2xl--line-height: var(--rdm-heading-line-height);
+  --text-3xl--line-height: var(--rdm-heading-line-height);
+  --text-4xl--line-height: var(--rdm-heading-line-height);
+  --text-5xl--line-height: var(--rdm-heading-line-height);
+  --text-6xl--line-height: var(--rdm-heading-line-height);
+  --text-7xl--line-height: var(--rdm-heading-line-height);
+  --text-8xl--line-height: var(--rdm-heading-line-height);
+  --text-9xl--line-height: var(--rdm-heading-line-height);
+}
+
+/* The type scale as utilities: text-step-0 (body) to text-step-5 (h1), and text-step--1
+   (captions). `inline` makes each class use the live --rdm-step-*, so it follows the
+   screen width and the nearest data-rdm-scale. */
+@theme inline {
+  --text-step--1: var(--rdm-step--1);
+  --text-step--1--line-height: 1rlh;
+  --text-step-0: var(--rdm-step-0);
+  --text-step-0--line-height: 1rlh;
+  --text-step-1: var(--rdm-step-1);
+  --text-step-1--line-height: var(--rdm-heading-line-height);
+  --text-step-2: var(--rdm-step-2);
+  --text-step-2--line-height: var(--rdm-heading-line-height);
+  --text-step-3: var(--rdm-step-3);
+  --text-step-3--line-height: var(--rdm-heading-line-height);
+  --text-step-4: var(--rdm-step-4);
+  --text-step-4--line-height: var(--rdm-heading-line-height);
+  --text-step-5: var(--rdm-step-5);
+  --text-step-5--line-height: var(--rdm-heading-line-height);
+}
+
+/* Rows as utilities: mt-rlh-2 is two rows, h-rlh-4 four, leading-rlh-2 a line height
+   of two rows. Fractions work (mt-rlh-0.5) but leave the grid; whole numbers don't. */
+@utility mt-rlh-* {
+  margin-block-start: calc(--value(number) * 1rlh);
+}
+
+@utility mb-rlh-* {
+  margin-block-end: calc(--value(number) * 1rlh);
+}
+
+@utility my-rlh-* {
+  margin-block: calc(--value(number) * 1rlh);
+}
+
+@utility pt-rlh-* {
+  padding-block-start: calc(--value(number) * 1rlh);
+}
+
+@utility pb-rlh-* {
+  padding-block-end: calc(--value(number) * 1rlh);
+}
+
+@utility py-rlh-* {
+  padding-block: calc(--value(number) * 1rlh);
+}
+
+@utility h-rlh-* {
+  block-size: calc(--value(number) * 1rlh);
+}
+
+@utility min-h-rlh-* {
+  min-block-size: calc(--value(number) * 1rlh);
+}
+
+@utility gap-y-rlh-* {
+  row-gap: calc(--value(number) * 1rlh);
+}
+
+@utility gap-rlh-* {
+  gap: calc(--value(number) * 1rlh);
+}
+
+@utility space-y-rlh-* {
+  & > :not(:last-child) {
+    margin-block-end: calc(--value(number) * 1rlh);
+  }
+}
+
+@utility leading-rlh-* {
+  line-height: calc(--value(number) * 1rlh);
+}
+
+/* Trim and re-pad one block that holds text, so its baselines are on the grid. As a
+   utility it wins over component padding (a daisyUI table cell, say). Block
+   containers only: text-box-trim does nothing on a flex or grid container, so put it
+   on the text inside one. Not on table cells either: Firefox doesn't trim them. Extra padding: --rdm-pad (whole rows). */
+@utility rdm-text {
+  @supports (text-box: trim-both cap alphabetic) and (width: 1rcap) and (width: mod(3px, 2px)) {
+    text-box: trim-both cap alphabetic;
+    padding-block-start: calc(var(--rdm-pad, 0px) + mod(calc(var(--rdm-baseline) - round(1cap, 0.015625px)), 1rlh));
+    padding-block-end: calc(var(--rdm-pad, 0px) + 1rlh - var(--rdm-baseline));
+  }
+}
+
+/* Media boxes: rdm-ratio-16/9, rdm-ratio-[4/3] */
+@utility rdm-ratio-* {
+  --rdm-ratio: --value(ratio, [ratio]);
+}
+
+/* Round media up a row instead of cropping */
+@utility rdm-media-up {
+  --rdm-media-round: up;
+}
+
+/* Gap between blocks, for .rdm and .rdm-flow */
+@utility rdm-gap-* {
+  --rdm-gap: calc(--value(number) * 1rlh);
+}

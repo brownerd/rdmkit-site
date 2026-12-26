@@ -1,0 +1,696 @@
+/*!
+ * rdmkit — web typography on a strict vertical grid
+ *
+ * The grid
+ *   One row = the root line height, 1rlh (16px × 1.5 = 24px by default).
+ *   Every box in the flow is a whole number of rows tall, and every margin is a whole
+ *   number of rows, so however margins collapse, everything stays on the grid.
+ *
+ * The baseline
+ *   Text is set so the caps sit optically centred in their row: the baseline is
+ *   --rdm-baseline below the top of a row (half a row + half the root cap height).
+ *   Text blocks are trimmed to their cap height and baseline with
+ *   `text-box: trim-both cap alphabetic`, then padded back out to whole rows:
+ *
+ *     padding-top    = (baseline − own cap height), wrapped into one row with mod()
+ *     padding-bottom = 1 row − baseline
+ *
+ *   That puts every baseline of every text block (any font, any size, any line height
+ *   that is a whole number of rows) on the same baseline grid. Untrimmed text (mixed
+ *   content, older browsers) still lands within a pixel or so, because a line box of
+ *   1rlh puts the caps of most fonts almost exactly in the middle.
+ *
+ * Usage
+ *   <body class="rdm"> for a whole page, or class="rdm" on any container of prose.
+ *   The reset and tokens apply globally; the typesetting applies inside .rdm.
+ *
+ * Layers: rdm.reset < rdm.base < rdm.flow < rdm.media < rdm.forms < rdm.utilities.
+ * Your own unlayered CSS always wins over all of them.
+ */
+
+@layer rdm.reset, rdm.base, rdm.flow, rdm.media, rdm.forms, rdm.utilities;
+
+/* ---------------------------------------------------------------- reset ---- */
+
+@layer rdm.reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  :where(body, h1, h2, h3, h4, h5, h6, p, ul, ol, dl, dd, figure, blockquote, pre, hr,
+    fieldset, legend, table, caption, address, details, summary, menu) {
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    -webkit-text-size-adjust: none;
+    text-size-adjust: none;
+  }
+
+  :where(img, picture, video, canvas, svg, iframe, embed, object) {
+    display: block;
+    max-inline-size: 100%;
+  }
+
+  :where(img, video) {
+    block-size: auto;
+  }
+
+  :where(iframe) {
+    border: 0;
+  }
+
+  :where(input, button, textarea, select) {
+    font: inherit;
+    color: inherit;
+    letter-spacing: inherit;
+    margin: 0;
+  }
+
+  :where(table) {
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  :where(fieldset) {
+    border: 0;
+    min-inline-size: 0;
+  }
+
+  :where(hr) {
+    border: 0;
+  }
+}
+
+/* --------------------------------------------------------------- tokens ---- */
+
+@layer rdm.base {
+  :root {
+    /* The grid. Change these two (in media queries too) and everything follows. */
+    --rdm-font-size: 100%;
+    --rdm-leading: 1.5;
+
+    /* Where the baseline sits in each row: caps centred in the row */
+    --rdm-baseline: round(calc(0.5rlh + 0.5rcap), 1px);
+
+    /* Space between blocks, and before headings: keep these whole rows */
+    --rdm-gap: 1rlh;
+    --rdm-heading-before: 2rlh;
+    --rdm-heading-after: 1rlh;
+
+    /* Headings get a line height of about --rdm-heading-leading × their size, rounded
+       to whole rows, and never less than --rdm-heading-min × their size (rounded up),
+       so a heading that wraps can't overlap itself */
+    --rdm-heading-leading: 1.15;
+    --rdm-heading-min: 1;
+    --rdm-heading-line-height: max(
+      1rlh,
+      round(nearest, calc(1em * var(--rdm-heading-leading)), 1rlh),
+      round(up, calc(1em * var(--rdm-heading-min)), 1rlh)
+    );
+
+    /* Line height of headings with data-rdm-headings="loose", × their size, not rounded */
+    --rdm-heading-loose: 1.1;
+
+    --rdm-measure: 66ch;
+    --rdm-rule: 1px;
+    --rdm-field: 2rlh;
+    --rdm-indent: 1.5em;
+    /* First-level lists hang their markers left of the text where the page (or the
+       nearest container) is at least this wide, and are indented by --rdm-indent where
+       it's narrower: about the text column plus 2em at each side. --rdm-list-indent, not
+       set here, is an indent for every width (0px always hangs). Sub-lists always use
+       --rdm-indent. */
+    --rdm-list-hang-from: 48rem;
+    --rdm-radius: 0.25rem;
+
+    --rdm-font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --rdm-font-heading: var(--rdm-font-body);
+    --rdm-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    /* The type scale: each step is this many times the last. Headings use the small
+       ratio at 20rem wide and grow to the large one at 80rem (see "scale" below). Set
+       both to the same number for sizes that don't change with the screen. */
+    --rdm-scale: 1.5;
+    --rdm-scale-small: 1.25;
+
+    /* Sizes for browsers without pow(): a major third, not fluid */
+    --rdm-step--1: 0.8rem;
+    --rdm-step-0: 1rem;
+    --rdm-step-1: 1.25rem;
+    --rdm-step-2: 1.5625rem;
+    --rdm-step-3: 1.953rem;
+    --rdm-step-4: 2.441rem;
+    --rdm-step-5: 3.052rem;
+
+    --rdm-ink: CanvasText;
+    --rdm-paper: Canvas;
+    --rdm-accent: LinkText;
+    --rdm-muted: color-mix(in oklab, var(--rdm-ink) 62%, var(--rdm-paper));
+    --rdm-line: color-mix(in oklab, var(--rdm-ink) 22%, var(--rdm-paper));
+    --rdm-surface: color-mix(in oklab, var(--rdm-ink) 6%, var(--rdm-paper));
+
+    color-scheme: light dark;
+    font-family: var(--rdm-font-body);
+    font-size: var(--rdm-font-size);
+    /* A number here: rlh is the root's line height, and 1rlh is one row */
+    line-height: var(--rdm-leading);
+  }
+
+  /* From here down the line height is a length (one row), so smaller or larger text
+     inherits the row, not 1.5 × its own size */
+  :where(body) {
+    line-height: 1rlh;
+    color: var(--rdm-ink);
+    background: var(--rdm-paper);
+    font-kerning: normal;
+    font-optical-sizing: auto;
+  }
+}
+
+/* ---------------------------------------------------------------- scale ---- */
+
+/* Presets: data-rdm-scale on <html>, or on any element to rescale what's inside it.
+   With no value it recalculates the steps from --rdm-scale and --rdm-scale-small set
+   on that element. */
+@layer rdm.base {
+  [data-rdm-scale="major-third"] {
+    --rdm-scale: 1.25;
+    --rdm-scale-small: 1.2;
+  }
+
+  [data-rdm-scale="perfect-fourth"] {
+    --rdm-scale: 1.3333;
+    --rdm-scale-small: 1.2;
+  }
+
+  [data-rdm-scale="perfect-fifth"] {
+    --rdm-scale: 1.5;
+    --rdm-scale-small: 1.25;
+  }
+
+  /* Each step runs from small^n at 20rem wide to large^n at 80rem. The rem parts keep
+     text growing when someone zooms in. Body text (step 0) sets the row, so it never
+     changes; step -1 stays at the small ratio, so captions don't shrink on wide
+     screens. */
+  @supports (width: calc(1px * pow(2, 1))) {
+    :root,
+    [data-rdm-scale] {
+      --rdm-step--1: calc(1rem / var(--rdm-scale-small));
+      --rdm-step-1: clamp(
+        pow(var(--rdm-scale-small), 1) * 1rem,
+        pow(var(--rdm-scale-small), 1) * 1rem + (pow(var(--rdm-scale), 1) - pow(var(--rdm-scale-small), 1)) * (100vw - 20rem) / 60,
+        pow(var(--rdm-scale), 1) * 1rem
+      );
+      --rdm-step-2: clamp(
+        pow(var(--rdm-scale-small), 2) * 1rem,
+        pow(var(--rdm-scale-small), 2) * 1rem + (pow(var(--rdm-scale), 2) - pow(var(--rdm-scale-small), 2)) * (100vw - 20rem) / 60,
+        pow(var(--rdm-scale), 2) * 1rem
+      );
+      --rdm-step-3: clamp(
+        pow(var(--rdm-scale-small), 3) * 1rem,
+        pow(var(--rdm-scale-small), 3) * 1rem + (pow(var(--rdm-scale), 3) - pow(var(--rdm-scale-small), 3)) * (100vw - 20rem) / 60,
+        pow(var(--rdm-scale), 3) * 1rem
+      );
+      --rdm-step-4: clamp(
+        pow(var(--rdm-scale-small), 4) * 1rem,
+        pow(var(--rdm-scale-small), 4) * 1rem + (pow(var(--rdm-scale), 4) - pow(var(--rdm-scale-small), 4)) * (100vw - 20rem) / 60,
+        pow(var(--rdm-scale), 4) * 1rem
+      );
+      --rdm-step-5: clamp(
+        pow(var(--rdm-scale-small), 5) * 1rem,
+        pow(var(--rdm-scale-small), 5) * 1rem + (pow(var(--rdm-scale), 5) - pow(var(--rdm-scale-small), 5)) * (100vw - 20rem) / 60,
+        pow(var(--rdm-scale), 5) * 1rem
+      );
+    }
+  }
+}
+
+/* ----------------------------------------------------------------- flow ---- */
+
+@layer rdm.flow {
+  :where(.rdm) {
+    line-height: 1rlh;
+    hanging-punctuation: first allow-end last;
+  }
+
+  /* Spacing: one gap before each block that follows another; whole rows only */
+  :where(.rdm) * + :where(p, ul, ol, dl, blockquote, pre, table, figure, hr, fieldset, form,
+    details, address, h1, h2, h3, h4, h5, h6, hgroup, .rdm-media, .rdm-snap, .rdm-field,
+    .rdm-fields, .rdm-flow, .rdm-rows),
+  :where(.rdm) :where(blockquote, li, dd, figure, fieldset, details, td, th, .rdm-flow) > * + * {
+    margin-block-start: var(--rdm-gap);
+  }
+
+  :where(.rdm) :where(h1, h2, h3, h4, h5, h6, hgroup):not(:first-child) {
+    margin-block-start: var(--rdm-heading-before);
+  }
+
+  :where(.rdm) :where(h1, h2, h3, h4, h5, h6, hgroup) + * {
+    margin-block-start: var(--rdm-heading-after);
+  }
+
+  :where(.rdm) :where(hgroup) > * + * {
+    margin-block-start: 0;
+  }
+
+  /* Headings: line height rounded to whole rows, so every line of a long heading
+     lands on the grid as well */
+  :where(.rdm) :where(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--rdm-font-heading);
+    font-weight: 700;
+    line-height: var(--rdm-heading-line-height);
+    text-wrap: balance;
+  }
+
+  :where(.rdm) :where(h1) { font-size: var(--rdm-step-5); letter-spacing: -0.02em; }
+  :where(.rdm) :where(h2) { font-size: var(--rdm-step-4); letter-spacing: -0.015em; }
+  :where(.rdm) :where(h3) { font-size: var(--rdm-step-3); letter-spacing: -0.01em; }
+  :where(.rdm) :where(h4) { font-size: var(--rdm-step-2); }
+  :where(.rdm) :where(h5) { font-size: var(--rdm-step-1); }
+  :where(.rdm) :where(h6) { font-size: var(--rdm-step-0); }
+
+  /* Loose headings, for data-rdm-headings="loose" on any element (a page, a section, one
+     heading), up to anything inside it with data-rdm-headings="strict". Lines are spaced
+     to suit the heading's size, and the whole heading is rounded up to whole rows. The
+     space that adds goes above the text, so its last line is on the grid and so is
+     everything after it. A heading on one line comes out the same as a strict one.
+     calc-size() does the rounding (Chrome 129+); rdm.js does it in other browsers. */
+  @scope ([data-rdm-headings="loose"]) to ([data-rdm-headings="strict"]) {
+    :scope:is(h1, h2, h3, h4, h5, h6),
+    :is(h1, h2, h3, h4, h5, h6) {
+      --rdm-heading-line-height: calc(1em * var(--rdm-heading-loose));
+      align-content: end;
+      /* Half a pixel less, or a height a hair over a whole row would gain another */
+      block-size: calc-size(auto, round(up, size - 0.5px, 1rlh));
+    }
+  }
+
+  :where(.rdm) :where(p, li, dd, dt, blockquote, figcaption, td, th) {
+    max-inline-size: var(--rdm-measure);
+    text-wrap: pretty;
+  }
+
+  :where(.rdm) :where(table td, table th) {
+    max-inline-size: none;
+  }
+
+  /* Lists: the text of a first-level list lines up with the text around it, and its
+     markers hang to the left, in the margin. Sub-lists are indented, with their markers
+     hanging from their own text. data-rdm-lists="indented" on any element (a page, a
+     section, one list) indents first-level lists too; "hanging" inside it hangs them
+     again.
+
+     On a narrow screen there's no margin to hang in, so they're indented there: the width
+     left over up to --rdm-list-hang-from, times a lot, is either nothing or more than the
+     indent. 100cqi is the nearest container's width, or the screen's without one. */
+  :where(.rdm) :where(ul, ol) {
+    padding-inline-start: var(
+      --rdm-list-indent,
+      clamp(0px, (var(--rdm-list-hang-from) - 100cqi) * 999, var(--rdm-indent))
+    );
+  }
+
+  :where(.rdm) :where(li ul, li ol) {
+    padding-inline-start: var(--rdm-indent);
+  }
+
+  /* In a table there's no margin to hang in: markers would run into the next column, or
+     be cut off where the table scrolls sideways */
+  :where(.rdm) :where(td, th),
+  [data-rdm-lists="indented"] {
+    --rdm-list-indent: var(--rdm-indent);
+  }
+
+  /* (not set: back to the rule above, so these are indented on a narrow screen too) */
+  [data-rdm-lists="hanging"] {
+    --rdm-list-indent: initial;
+  }
+
+  :where(.rdm) :where(ul) {
+    list-style: circle;
+  }
+
+  /* Tailwind's Preflight removes the numbers. Lists with a type attribute (a, A, i, I)
+     keep the marker the browser gives them; tailwind/rdmkit.css restores those. */
+  :where(.rdm) :where(ol:not([type])) {
+    list-style: decimal;
+  }
+
+  :where(.rdm) :where(li > ul, li > ol) {
+    margin-block-start: 0;
+  }
+
+  :where(.rdm) :where(dt) {
+    font-weight: 700;
+  }
+
+  :where(.rdm) :where(dd) {
+    margin-inline-start: var(--rdm-indent);
+  }
+
+  :where(.rdm) :where(dt + dd, dd + dd) {
+    margin-block-start: 0;
+  }
+
+  /* Blockquote and pre: padding goes through --rdm-pad so the baseline maths still
+     holds; keep it whole rows */
+  :where(.rdm) :where(blockquote) {
+    --rdm-pad: 1rlh;
+    padding-inline: 1.5em;
+    font-style: italic;
+    background: var(--rdm-surface);
+    border-inline-start: 0.25em solid var(--rdm-line);
+  }
+
+  :where(.rdm) :where(pre) {
+    --rdm-pad: 1rlh;
+    padding-inline: 1.5em;
+    overflow-x: auto;
+    font-family: var(--rdm-font-mono);
+    font-size: 0.875em;
+    tab-size: 2;
+    background: var(--rdm-surface);
+    border-radius: var(--rdm-radius);
+  }
+
+  /* A horizontal rule is a row with a line through its middle: no height to lose */
+  :where(.rdm) :where(hr) {
+    block-size: 1rlh;
+    background: linear-gradient(var(--rdm-line), var(--rdm-line)) center / 100% var(--rdm-rule) no-repeat;
+  }
+
+  /* Tables: rules are drawn with box-shadow, which takes no space */
+  :where(.rdm) :where(table) {
+    inline-size: 100%;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where(.rdm) :where(caption) {
+    caption-side: top;
+    text-align: start;
+    font-weight: 700;
+    padding-block-end: 0;
+  }
+
+  /* Cells aren't trimmed (Firefox ignores text-box-trim in table cells), so each row
+     is exactly one line box: one row tall in every browser. ndg.js nudges the text
+     onto the exact baseline. */
+  :where(.rdm) :where(th, td) {
+    text-align: start;
+    vertical-align: top;
+    padding-block: 0;
+    padding-inline: 0 1.5em;
+    box-shadow: inset 0 calc(-1 * var(--rdm-rule)) var(--rdm-line);
+  }
+
+  :where(.rdm) :where(thead th) {
+    box-shadow: inset 0 calc(-2 * var(--rdm-rule)) var(--rdm-ink);
+  }
+
+  :where(.rdm) :where(tfoot th, tfoot td) {
+    box-shadow: inset 0 var(--rdm-rule) var(--rdm-ink);
+  }
+
+  /* Inline elements: line-height 0 for anything in another font or size, so it can't
+     push its line box taller than one row */
+  :where(.rdm) :where(code, kbd, samp, small, mark, abbr, var, sub, sup, img, svg):not(:where(pre *)) {
+    line-height: 0;
+  }
+
+  :where(.rdm) :where(code, kbd, samp) {
+    font-family: var(--rdm-font-mono);
+    font-size: 0.875em;
+  }
+
+  /* The pre already sets the size; code inside it must match it exactly, or its
+     different metrics make every line a pixel taller than a row */
+  :where(.rdm) :where(pre) :where(code, kbd, samp) {
+    font-size: inherit;
+  }
+
+  :where(.rdm) :where(:not(pre) > code, kbd) {
+    padding: 0.1em 0.3em;
+    background: var(--rdm-surface);
+    border-radius: var(--rdm-radius);
+  }
+
+  :where(.rdm) :where(kbd) {
+    box-shadow: inset 0 -0.12em 0 var(--rdm-line);
+  }
+
+  :where(.rdm) :where(sub, sup) {
+    position: relative;
+    vertical-align: baseline;
+    font-size: 0.75em;
+  }
+
+  :where(.rdm) :where(sup) { inset-block-start: -0.5em; }
+  :where(.rdm) :where(sub) { inset-block-start: 0.25em; }
+
+  :where(.rdm) :where(small) { font-size: 0.8em; }
+
+  :where(.rdm) :where(a) {
+    color: var(--rdm-accent);
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 0.06em;
+  }
+
+  :where(.rdm) :where(abbr[title]) {
+    text-decoration: underline dotted;
+    cursor: help;
+  }
+
+  :where(.rdm) :where(mark) {
+    padding-inline: 0.15em;
+  }
+
+  /* Trim and re-pad every block that holds text, so its baselines are on the grid.
+     Blocks that only contain other blocks are left alone; their children do it. */
+  @supports (text-box: trim-both cap alphabetic) and (width: 1rcap) and (width: mod(3px, 2px)) {
+    :where(.rdm) :where(h1, h2, h3, h4, h5, h6, p, pre, dt, figcaption, caption, legend, summary, address, label),
+    :where(.rdm) :where(li, dd, blockquote):not(:has(> :where(p, ul, ol, dl, div, blockquote, pre, figure, table, h1, h2, h3, h4, h5, h6, hgroup, fieldset, form, details, section, article, hr, label, input, select, textarea, img, video, iframe, canvas, svg, .rdm-media, .rdm-snap))),
+    :where(.rdm-text) {
+      text-box: trim-both cap alphabetic;
+      /* The cap height is rounded the way the browser rounds the trim (to 1/64px), so
+         the sums are exact and nothing drifts over a long page */
+      padding-block-start: calc(var(--rdm-pad, 0px) + mod(calc(var(--rdm-baseline) - round(1cap, 0.015625px)), 1rlh));
+      padding-block-end: calc(var(--rdm-pad, 0px) + 1rlh - var(--rdm-baseline));
+    }
+  }
+}
+
+/* ---------------------------------------------------------------- media ---- */
+
+@layer rdm.media {
+  /* Pure CSS: a box whose height is its width ÷ ratio, rounded to whole rows.
+       <div class="rdm-media" style="--rdm-ratio: 16/9"><iframe ...></iframe></div>
+     An img, video, iframe or canvas with width and height attributes supplies its own
+     ratio in browsers with typed attr(). Rounds down (crops a little, object-fit:
+     cover); set --rdm-media-round: up to grow instead. */
+  :where(.rdm-media) {
+    --rdm-ratio: 16 / 9;
+    container-type: inline-size;
+    overflow: hidden;
+  }
+
+  :where(.rdm-media) > :where(img, video, iframe, canvas, svg, picture, object, embed) {
+    inline-size: 100%;
+    block-size: max(1rlh, round(var(--rdm-media-round, down), calc(100cqi / (var(--rdm-ratio))), 1rlh));
+    object-fit: cover;
+  }
+
+  @supports (--x: attr(x type(<number>))) {
+    :where(.rdm-media) > :where(img, video, iframe, canvas)[width][height] {
+      --rdm-ratio: attr(width type(<number>)) / attr(height type(<number>));
+    }
+  }
+
+  /* Measured by script (rdm.js): anything whose height can't be known in CSS. The
+     element is given a whole number of rows and its media fills it. */
+  :where(.rdm-snap) {
+    overflow: hidden;
+  }
+
+  :where(.rdm-snap[style*="height"]) > :where(img, video, iframe, canvas, svg) {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  :where(.rdm) :where(figure) > :where(img, video, svg, canvas) {
+    inline-size: 100%;
+  }
+
+  :where(.rdm) :where(figcaption) {
+    font-size: var(--rdm-step--1);
+    color: var(--rdm-muted);
+  }
+}
+
+/* ---------------------------------------------------------------- forms ---- */
+
+@layer rdm.forms {
+  /* Fields are a whole number of rows (--rdm-field, 2 rows); their text is centred in
+     the field. Labels, legends and help text are text blocks on the baseline grid. */
+  :where(.rdm) :where(label, legend) {
+    display: block;
+    font-weight: 600;
+  }
+
+  /* Floated, so it is an ordinary text block rather than sitting in the border */
+  :where(.rdm) :where(legend) {
+    padding-inline: 0;
+    float: inline-start;
+    inline-size: 100%;
+    margin-block-end: var(--rdm-gap);
+  }
+
+  :where(.rdm) :where(legend) + * {
+    clear: both;
+  }
+
+  :where(.rdm) :where(fieldset) {
+    padding: 1rlh 1.5em;
+    box-shadow: inset 0 0 0 var(--rdm-rule) var(--rdm-line);
+    border-radius: var(--rdm-radius);
+  }
+
+  :where(.rdm) :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="submit"], [type="button"], [type="reset"], [type="image"], [type="file"]), select) {
+    display: block;
+    inline-size: 100%;
+    max-inline-size: 32rem;
+    block-size: var(--rdm-field);
+    padding: 0 0.75em;
+    line-height: normal;
+    background: var(--rdm-paper);
+    border: var(--rdm-rule) solid var(--rdm-line);
+    border-radius: var(--rdm-radius);
+  }
+
+  :where(.rdm) :where(input[type="range"], input[type="color"], input[type="file"]) {
+    display: block;
+    block-size: var(--rdm-field);
+    max-inline-size: 32rem;
+  }
+
+  :where(.rdm) :where(input[type="file"]) {
+    line-height: var(--rdm-field);
+  }
+
+  /* rows attribute × 1 row, plus half a row of padding top and bottom */
+  :where(.rdm) :where(textarea) {
+    display: block;
+    inline-size: 100%;
+    max-inline-size: 40rem;
+    line-height: 1rlh;
+    padding: calc(0.5rlh - var(--rdm-rule)) 0.75em;
+    background: var(--rdm-paper);
+    border: var(--rdm-rule) solid var(--rdm-line);
+    border-radius: var(--rdm-radius);
+    resize: none;
+  }
+
+  /* Buttons sit on the top of their line, so a line of them is exactly one field tall */
+  :where(.rdm) :where(button, input[type="submit"], input[type="button"], input[type="reset"]) {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: top;
+    block-size: var(--rdm-field);
+    padding: 0 1.25em;
+    line-height: normal;
+    font-weight: 600;
+    color: var(--rdm-paper);
+    background: var(--rdm-ink);
+    border: 0;
+    border-radius: var(--rdm-radius);
+    cursor: pointer;
+  }
+
+  :where(.rdm) :where(button, input[type="submit"], input[type="button"], input[type="reset"]):disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* Checkboxes and radios: centred on the caps, with negative margins so they can
+     never make their line taller */
+  :where(.rdm) :where(input[type="checkbox"], input[type="radio"]) {
+    inline-size: 1em;
+    block-size: 1em;
+    margin-block: -0.5em;
+    margin-inline-end: 0.5em;
+    vertical-align: calc(0.5cap - 0.5em);
+    accent-color: var(--rdm-accent);
+  }
+
+  :where(.rdm) :where(label:has(> input[type="checkbox"], > input[type="radio"])) {
+    font-weight: 400;
+  }
+
+  :where(.rdm) :where(.rdm-field) > * + * {
+    margin-block-start: 0;
+  }
+
+  :where(.rdm) :where(.rdm-fields) {
+    display: grid;
+    gap: 1rlh 1.5em;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  }
+
+  :where(.rdm) :where(.rdm-fields) > * {
+    margin-block-start: 0;
+  }
+
+  :where(.rdm) :where(.rdm-choices) {
+    list-style: none;
+    padding: 0;
+  }
+
+  :where(.rdm) :where(.rdm-choices) > li {
+    margin-block-start: 0;
+  }
+}
+
+/* ------------------------------------------------------------ utilities ---- */
+
+@layer rdm.utilities {
+  /* A block that is exactly --rows rows tall */
+  .rdm-rows {
+    block-size: calc(var(--rows, 1) * 1rlh);
+  }
+
+  /* Trim and re-pad one element yourself (anything that holds text) */
+  .rdm-text {
+    line-height: 1rlh;
+  }
+
+  /* Children spaced with one gap, outside .rdm too */
+  .rdm-flow > * + * {
+    margin-block-start: var(--rdm-gap);
+  }
+
+  .rdm-flush {
+    margin-block-start: 0 !important;
+  }
+
+  .rdm-measure {
+    max-inline-size: var(--rdm-measure);
+  }
+
+  .rdm-bare {
+    list-style: none;
+    padding-inline-start: 0;
+  }
+
+  .rdm-visually-hidden {
+    position: absolute !important;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

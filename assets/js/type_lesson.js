@@ -1,7 +1,7 @@
 // The Type lesson layer: each button fixes one thing (its name goes in the layer's
 // data-done, and the CSS does the rest), and the bar counts, with rdmkit's checker, how
 // many blocks of text are off the grid now.
-import bln from "@brownerd/rdmkit/bln"
+import bln from "../vendor/rdmkit/src/bln.js"
 
 // these two are rdmkit's own tools: press the page's button for them, so both agree
 const TOOLS = {colors: "rdm-tool-measure", grid: "rdm-tool-grid"}

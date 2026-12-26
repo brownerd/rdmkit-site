@@ -1,0 +1,90 @@
+{
+  "name": "@brownerd/rdmkit",
+  "version": "0.2.0",
+  "description": "Web typography on a strict vertical grid, with rlh and text-box-trim. Plain CSS and JS, or with Tailwind v4 and daisyUI 5.",
+  "keywords": [
+    "typography",
+    "vertical-rhythm",
+    "baseline-grid",
+    "text-box-trim",
+    "rlh",
+    "css",
+    "tailwindcss",
+    "daisyui",
+    "phoenix",
+    "liveview"
+  ],
+  "homepage": "https://rdmkit.com",
+  "bugs": {
+    "url": "https://github.com/brownerd/rdmkit/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/brownerd/rdmkit.git"
+  },
+  "license": "MIT",
+  "author": "brownerd",
+  "type": "module",
+  "main": "./src/rdmkit.js",
+  "style": "./src/rdmkit.css",
+  "exports": {
+    ".": "./src/rdmkit.js",
+    "./css": "./src/rdmkit.css",
+    "./rdmkit.css": "./src/rdmkit.css",
+    "./tailwind": {
+      "style": "./tailwind/rdmkit.css",
+      "default": "./tailwind/rdmkit.css"
+    },
+    "./tailwind/daisyui": {
+      "style": "./tailwind/daisyui.css",
+      "default": "./tailwind/daisyui.css"
+    },
+    "./rdm": "./src/rdm.js",
+    "./ndg": "./src/ndg.js",
+    "./vrt": "./src/vrt.js",
+    "./bln": "./src/bln.js",
+    "./cpl": "./src/cpl.js",
+    "./mzr": "./src/mzr.js",
+    "./phoenix": "./src/phoenix.js",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "sideEffects": [
+    "*.css"
+  ],
+  "files": [
+    "src",
+    "tailwind",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build:demo": "tailwindcss -i demo/tailwind.src.css -o demo/tailwind.css",
+    "serve": "python3 -m http.server 8123",
+    "test": "node test/check.mjs"
+  },
+  "peerDependencies": {
+    "tailwindcss": ">=4.1",
+    "daisyui": ">=5"
+  },
+  "peerDependenciesMeta": {
+    "tailwindcss": {
+      "optional": true
+    },
+    "daisyui": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "daisyui": "^5.8.3",
+    "puppeteer-core": "^26.3.0",
+    "tailwindcss": "^4.3.5"
+  }
+}

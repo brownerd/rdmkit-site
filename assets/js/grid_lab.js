@@ -1,6 +1,6 @@
 // The Grid lab layer: counts how many blocks of text miss the grid in each of its two
 // copies of the same article, with rdmkit's checker, as this browser laid them out.
-import bln from "@brownerd/rdmkit/bln"
+import bln from "../vendor/rdmkit/src/bln.js"
 
 export default function gridLab() {
   const labs = document.querySelectorAll("[data-grid-lab]")

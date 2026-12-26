@@ -10,7 +10,7 @@
    utilities win over it (its values come from Theme.vars in the root layout) */
 @import "../../../../../Layercaker/dev/layercaker/priv/css/layercaker.css" layer(components);
 /* rdmkit: the vertical grid (put class="rdm" on anything that holds prose) */
-@import "@brownerd/rdmkit/tailwind";
+@import "../vendor/rdmkit/tailwind/rdmkit.css";
 @import "phoenix-colocated/rdmkit/colocated.css";
 @source "../css";
 @source "../js";
@@ -70,7 +70,7 @@
 }
 
 /* rdmkit's daisyUI bridge: daisyUI's components in whole rows (after daisyUI) */
-@import "@brownerd/rdmkit/tailwind/daisyui";
+@import "../vendor/rdmkit/tailwind/daisyui.css";
 
 /* the site's look, written from config/theme.exs by mix layercaker.gen.theme */
 @import "./theme.css";

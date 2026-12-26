@@ -1,0 +1,211 @@
+/*
+ * rdmkit × daisyUI 5: puts daisyUI's components on the grid.
+ *
+ *   @layer theme, base, rdm, components, utilities;
+ *   @import "tailwindcss";
+ *   @plugin "daisyui";
+ *   @import "@brownerd/rdmkit/tailwind";
+ *   @import "@brownerd/rdmkit/tailwind/daisyui";
+ *
+ * daisyUI sizes everything from --size-field and --size-selector (multiples of
+ * 0.25rem), which only land on a 24px grid by luck. These rules give each component a
+ * whole number of rows instead:
+ *
+ *   fields and buttons   xs/sm 1 row, md/lg 2 rows (--rdm-field), xl 3 rows
+ *   checkbox, radio,     centred on the caps, with negative margins so they never
+ *   toggle, badge, kbd   make a line taller
+ *   textarea             rows × 1 row + 1 row of padding
+ *   card, alert          whole rows of padding; text inside on the baseline grid
+ *   table                rows of one row
+ *   divider              one row
+ *
+ * It also gives rdmkit the daisyUI theme's colors (see below).
+ *
+ * daisyUI puts its components in sublayers of Tailwind's utilities layer
+ * (utilities.daisyui.*). These go in a sublayer after those, so they win over
+ * daisyUI, and Tailwind's own utility classes (h-12, py-4) still win over both.
+ */
+
+@layer utilities.daisyui, utilities.rdm-daisyui;
+
+/* Colors: rdmkit's come from the daisyUI theme. Every [data-theme] gets its own, so a
+   dark section in a light page has the right rules and surfaces; the mixed colors are
+   repeated because a custom property is worked out where it's set, then inherited.
+   To change one, set it on :root, [data-theme] in your own CSS. */
+@layer rdm {
+  :root,
+  [data-theme] {
+    --rdm-ink: var(--color-base-content);
+    --rdm-paper: var(--color-base-100);
+    --rdm-accent: var(--color-primary);
+    --rdm-muted: color-mix(in oklab, var(--rdm-ink) 62%, var(--rdm-paper));
+    --rdm-line: color-mix(in oklab, var(--rdm-ink) 22%, var(--rdm-paper));
+    --rdm-surface: color-mix(in oklab, var(--rdm-ink) 6%, var(--rdm-paper));
+  }
+
+  /* primary is made for button backgrounds, and in about half of daisyUI's themes it's
+     too pale (or too dark) for link text. This keeps its hue but limits its lightness,
+     which gives at least 4.5:1 on base-100 in all of them. light-dark() follows the
+     theme's color-scheme. */
+  @supports (color: light-dark(oklch(from red min(l, 0.5) c h), red)) {
+    :root,
+    [data-theme] {
+      --rdm-accent: light-dark(
+        oklch(from var(--color-primary) min(l, 0.48) c h),
+        oklch(from var(--color-primary) max(l, 0.75) c h)
+      );
+    }
+  }
+}
+
+@layer utilities.rdm-daisyui {
+  /* Fields and buttons */
+  :where(.btn, .input, .select, .file-input) {
+    --size: var(--rdm-field);
+  }
+
+  :where(.btn-xs, .btn-sm, .input-xs, .input-sm, .select-xs, .select-sm, .file-input-xs, .file-input-sm) {
+    --size: 1rlh;
+  }
+
+  :where(.btn-md, .btn-lg, .input-md, .input-lg, .select-md, .select-lg, .file-input-md, .file-input-lg) {
+    --size: var(--rdm-field);
+  }
+
+  :where(.btn-xl, .input-xl, .select-xl, .file-input-xl) {
+    --size: 3rlh;
+  }
+
+  :where(.btn-square, .btn-circle) {
+    inline-size: var(--size);
+  }
+
+  /* A line of buttons is exactly one field tall */
+  :where(.btn) {
+    vertical-align: top;
+  }
+
+  :where(.textarea) {
+    min-block-size: 3rlh;
+    line-height: 1rlh;
+    padding-block: calc(0.5rlh - var(--border, 1px));
+  }
+
+  /* Small things that sit in a line of text */
+  :where(.checkbox, .radio, .toggle, .badge, .kbd, .loading, .status) {
+    vertical-align: middle;
+    margin-block: calc(var(--size, 1rlh) / -2);
+  }
+
+  :where(.badge, .kbd) {
+    line-height: 0;
+  }
+
+  /* Labels and fieldsets: rows, not daisyUI's 0.375rem gaps */
+  :where(.fieldset) {
+    row-gap: 0;
+    padding-block: 0;
+  }
+
+  :where(.fieldset-legend) {
+    display: block;
+    padding-block: 0;
+    margin-block-end: 0;
+    line-height: 1rlh;
+  }
+
+  :where(.fieldset) > :where(.fieldset-legend + *, .input, .select, .textarea, .label + *) {
+    margin-block-start: 0;
+  }
+
+  /* daisyUI's labels are inline-flex, and text-box-trim only trims block containers,
+     so in a fieldset they're blocks (the checkbox or radio still sits in the line) */
+  :where(.fieldset) > :where(.label) {
+    display: block;
+    line-height: 1rlh;
+    min-block-size: 1rlh;
+    white-space: normal;
+  }
+
+  :where(.fieldset) > :where(.label) > :where(.checkbox, .radio, .toggle) {
+    margin-inline-end: 0.5em;
+  }
+
+  :where(label.input, label.select) :where(.label) {
+    line-height: normal;
+  }
+
+  /* Cards and alerts: whole rows of padding and gap */
+  :where(.card) {
+    --card-p: 1.5rem;
+  }
+
+  :where(.card-body) {
+    padding-block: 1rlh;
+    row-gap: 1rlh;
+  }
+
+  /* A block, not daisyUI's flex, so .rdm-text can trim it */
+  :where(.card-title) {
+    display: block;
+    line-height: var(--rdm-heading-line-height);
+  }
+
+  :where(.card-actions) {
+    row-gap: 1rlh;
+  }
+
+  :where(.alert) {
+    padding-block: calc(1rlh - var(--border, 1px));
+    row-gap: 1rlh;
+    line-height: 1rlh;
+  }
+
+  /* Tables: one row per row */
+  /* Untrimmed (Firefox ignores text-box-trim in table cells): one line box per row */
+  :where(.table) :where(th, td) {
+    line-height: 1rlh;
+    padding-block: 0;
+  }
+
+  /* Rules drawn with box-shadow instead of daisyUI's borders, which add a pixel a row */
+  :where(.table) :where(th, td) {
+    border-block-width: 0;
+  }
+
+  :where(.table) :where(thead tr :is(td, th), tbody tr:not(:last-child) :is(td, th)) {
+    box-shadow: inset 0 calc(-1 * var(--border, 1px)) color-mix(in oklch, var(--color-base-content) 8%, transparent);
+  }
+
+  :where(.table) :where(tfoot tr:first-child :is(td, th)) {
+    box-shadow: inset 0 var(--border, 1px) color-mix(in oklch, var(--color-base-content) 8%, transparent);
+  }
+
+  /* Divider: one row */
+  :where(.divider) {
+    block-size: 1rlh;
+    --divider-m: 0;
+  }
+
+  :where(.divider:not(.divider-horizontal)) {
+    margin-block: 0;
+  }
+
+  /* Tabs, menus and lists of rows */
+  :where(.tab) {
+    --tab-height: var(--rdm-field);
+    block-size: var(--tab-height);
+  }
+
+  :where(.menu) :where(li > *:not(ul, .menu-title, details, .btn)),
+  :where(.menu) :where(li > details > summary) {
+    padding-block: 0;
+    min-block-size: 2rlh;
+    line-height: 2rlh;
+  }
+
+  :where(.list-row) {
+    padding-block: 1rlh;
+    row-gap: 0;
+  }
+}
