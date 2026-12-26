@@ -130,6 +130,16 @@
     .element-sheet__layer :is(button, input) { transition: none; }
   }
 
+  /* the page title has the buttons' three plates, lighter so the letters stay clear */
+  h1 {
+    --plate: var(--rdm-ink, var(--color-ink));
+    --ground: var(--rdm-paper, var(--color-paper));
+    text-shadow:
+      -0.045em 0.045em 0 color-mix(in srgb, var(--plate) 45%, var(--ground)),
+      -0.09em 0.09em 0 color-mix(in srgb, var(--plate) 25%, var(--ground)),
+      -0.135em 0.135em 0 color-mix(in srgb, var(--plate) 10%, var(--ground));
+  }
+
   :is(a, button, summary):focus-visible {
     outline: 3px solid var(--color-label-blue);
     outline-offset: 2px;
@@ -886,6 +896,7 @@
 
     #main-content .type-lesson.type-lesson__layer:not([data-done~="hierarchy"]) .type-lesson__body .type-lesson__title :is(h2, p),
     #main-content:has(.type-lesson:not([data-done~="hierarchy"])) .lc-banner :is(.lc-heading, .lc-heading-subtitle) {
+      text-shadow: none;
       font-size: 1rem;
       font-weight: 400;
       line-height: 1rlh;
@@ -944,6 +955,11 @@
     font-size: min(31vw, 30rem);
     letter-spacing: -0.06em;
     line-height: 1;
+    /* white plates let the amber and the photo show through */
+    text-shadow:
+      -0.03em 0.03em 0 rgb(255 255 255 / 0.45),
+      -0.06em 0.06em 0 rgb(255 255 255 / 0.25),
+      -0.09em 0.09em 0 rgb(255 255 255 / 0.12);
   }
 
   /* trimmed to its capitals (above), so the lines are set tighter than solid */
