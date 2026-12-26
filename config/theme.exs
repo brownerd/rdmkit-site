@@ -32,7 +32,7 @@ config :layercaker, :theme,
   ],
   fonts: [body: "IBM Plex Sans", headings: "IBM Plex Sans", code: "IBM Plex Mono"],
   corners: :square,
-  shadow: :none,
+  shadow: :soft,
   # 18px on 1.5 lines: a row is 27px, a whole number, so nothing is rounded twice
   type: [size: 18, leading: 1.5, scale: :perfect_fifth, measure: 68],
   selection: :amber,
