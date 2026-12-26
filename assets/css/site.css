@@ -1,13 +1,21 @@
 /* RDMKIT's own site: a twelve column Swiss grid on rdmkit's rows, and its own layers.
    Heights and vertical space are rlh (rows) throughout; lines are painted, never borders. */
 
+/* The page's width, that every size below comes from. On the site it's the window's; in the
+   editor's preview, which is a pane of the admin, it's the pane's: @media and vw would see
+   the whole window there. So a layer uses var(--sw-page), never vw, and @container sw-page,
+   never @media (its rem is the page's own, 18px: 56.875rem is 1024px). */
+@property --sw-page {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+/* (the class is on <main> in Layouts.site, and on the preview by :preview_class in config.exs) */
+.sw-page { container: sw-page / inline-size; }
+
 :root {
-  --sw-edge: clamp(1rem, 4vw, 3.5rem);
-  --sw-gap: clamp(1rem, 2vw, 1.5rem);
-  /* one of the twelve columns, and where text starts: column five, flush left */
-  --sw-col: calc((100vw - 2 * var(--sw-edge) - 11 * var(--sw-gap)) / 12);
-  --sw-hang: 0px;
-  --sw-plate: round(down, min(1rlh, var(--sw-edge)) / 3, 1px);
+  --sw-page: 100vw;
   --sw-serif: "IBM Plex Serif", ui-serif, Georgia, serif;
   --rdm-radius: 0;
   --lc-gutter: 0px;
@@ -15,9 +23,31 @@
   --rdm-list-hang-from: 60rem;
 }
 
-@media (min-width: 64rem) {
-  :root {
-    --sw-hang: calc(4 * (var(--sw-col) + var(--sw-gap)));
+@layer base {
+  .sw-page > * {
+    --sw-page: 100cqi;
+
+    /* config/theme.exs's type sizes, from the page's width (the same numbers as theme.css:
+       test/rdmkit/preview_css_test.exs) */
+    --rdm-step-1: clamp(1.25rem, 1.1667rem + 0.004167 * var(--sw-page), 1.5rem);
+    --rdm-step-2: clamp(1.5625rem, 1.3333rem + 0.011458 * var(--sw-page), 2.25rem);
+    --rdm-step-3: clamp(1.9531rem, 1.4792rem + 0.023698 * var(--sw-page), 3.375rem);
+    --rdm-step-4: clamp(2.4414rem, 1.5677rem + 0.043685 * var(--sw-page), 5.0625rem);
+    --rdm-step-5: clamp(3.0518rem, 1.5378rem + 0.0757 * var(--sw-page), 7.5938rem);
+  }
+
+  :root,
+  .sw-page > * {
+    --sw-edge: clamp(1rem, 0.04 * var(--sw-page), 3.5rem);
+    --sw-gap: clamp(1rem, 0.02 * var(--sw-page), 1.5rem);
+    /* one of the twelve columns, and where text starts: column five, flush left */
+    --sw-col: calc((var(--sw-page) - 2 * var(--sw-edge) - 11 * var(--sw-gap)) / 12);
+    --sw-hang: 0px;
+    --sw-plate: round(down, min(1rlh, var(--sw-edge)) / 3, 1px);
+  }
+
+  @container sw-page (min-width: 56.875rem) {
+    .sw-page > * { --sw-hang: calc(4 * (var(--sw-col) + var(--sw-gap))); }
   }
 }
 
@@ -147,61 +177,61 @@
 
   /* -- Layercaker's layers, set flush left on the twelve columns ------------------ */
 
-  main > .lc-heading-layer .lc-measure,
-  main > .lc-banner .lc-banner__content,
-  main > :is(.lc-list-collection__layer, .lc-ui-publishing__layer, .lc-post-author__layer) > * {
+  .sw-page > .lc-heading-layer .lc-measure,
+  .sw-page > .lc-banner .lc-banner__content,
+  .sw-page > :is(.lc-list-collection__layer, .lc-ui-publishing__layer, .lc-post-author__layer) > * {
     max-width: none;
   }
 
-  main .lc-heading-layer .lc-measure,
-  main .lc-banner__content {
+  .sw-page .lc-heading-layer .lc-measure,
+  .sw-page .lc-banner__content {
     margin-inline: var(--sw-edge);
     width: auto;
   }
 
   .lc-heading { letter-spacing: -0.025em; }
 
-  main .lc-banner .lc-heading {
+  .sw-page .lc-banner .lc-heading {
     letter-spacing: -0.04em;
   }
 
-  main .lc-banner .lc-heading-subtitle {
+  .sw-page .lc-banner .lc-heading-subtitle {
     font-size: 1.25rem;
     max-width: 36ch;
     margin-inline-start: var(--sw-hang);
   }
 
   /* text, code, tables, pictures in line: from column five */
-  main :is(.lc-text-content__measure, .lc-text-table__measure, .lc-text-tabs__measure,
+  .sw-page :is(.lc-text-content__measure, .lc-text-table__measure, .lc-text-tabs__measure,
     .lc-text-accordion__measure, .lc-text-disclaimer__measure, .lc-ui-button__content),
-  main .lc-code__layer--textblock > *,
-  main .lc-image__layer--textblock .lc-image__figure,
-  main > :is(.lc-ui-publishing__layer, .lc-post-author__layer) > * {
+  .sw-page .lc-code__layer--textblock > *,
+  .sw-page .lc-image__layer--textblock .lc-image__figure,
+  .sw-page > :is(.lc-ui-publishing__layer, .lc-post-author__layer) > * {
     margin-inline: calc(var(--sw-edge) + var(--sw-hang)) var(--sw-edge);
   }
 
-  main .lc-text-sub-heading__measure {
+  .sw-page .lc-text-sub-heading__measure {
     margin-inline-start: calc(var(--sw-edge) + var(--sw-hang));
   }
 
-  main .lc-image__layer--fullwidth .lc-image__caption {
+  .sw-page .lc-image__layer--fullwidth .lc-image__caption {
     margin-inline: calc(var(--sw-edge) + var(--sw-hang)) var(--sw-edge);
   }
 
   /* room to breathe: two rows over a title, three over a section, four before the footer */
-  main > .lc-banner { padding-block: 2rlh 1rlh; }
-  main > .lc-text-simple-section-heading__layer { padding-block-start: 3rlh; }
-  main:not(:has(> .mark-hero__layer, > .element-sheet__layer:last-child)) { padding-block-end: 4rlh; }
-  main > .lc-text-quote__layer,
-  main > .lc-image__layer--fullwidth { margin-block-start: 2rlh; }
+  .sw-page > .lc-banner { padding-block: 2rlh 1rlh; }
+  .sw-page > .lc-text-simple-section-heading__layer { padding-block-start: 3rlh; }
+  .sw-page:not(:has(> .mark-hero__layer, > .element-sheet__layer:last-child)) { padding-block-end: 4rlh; }
+  .sw-page > .lc-text-quote__layer,
+  .sw-page > .lc-image__layer--fullwidth { margin-block-start: 2rlh; }
 
-  main .lc-text-quote__layer > * {
+  .sw-page .lc-text-quote__layer > * {
     max-width: none;
     margin-inline: calc(var(--sw-edge) + var(--sw-hang)) var(--sw-edge);
     text-align: start;
   }
 
-  main .lc-text-quote__text {
+  .sw-page .lc-text-quote__text {
     max-width: 22ch;
     margin-inline: 0;
     text-align: start;
@@ -210,16 +240,16 @@
     letter-spacing: -0.025em;
   }
 
-  main .lc-text-quote__author { text-align: start; }
+  .sw-page .lc-text-quote__author { text-align: start; }
 
   /* links in running text: always underlined, so they can be told from the text */
-  main :is(.lc-text-content__measure, .lc-text-table__measure, .type-lesson__prose) a {
+  .sw-page :is(.lc-text-content__measure, .lc-text-table__measure, .type-lesson__prose) a {
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.2em;
   }
 
-  main :is(.lc-text-content__measure, .lc-text-table__measure, .type-lesson__prose) a:hover {
+  .sw-page :is(.lc-text-content__measure, .lc-text-table__measure, .type-lesson__prose) a:hover {
     background: var(--color-amber);
   }
 
@@ -230,7 +260,7 @@
   }
 
   /* a list of entries: ruled, with a very large title */
-  main .lc-list-zipper__layer {
+  .sw-page .lc-list-zipper__layer {
     padding-inline: var(--sw-edge);
   }
 
@@ -245,7 +275,7 @@
   .lc-navbar__inner,
   .lc-footer__inner {
     max-width: none;
-    padding-inline: var(--sw-edge);
+    padding-inline: clamp(1rem, 4%, 3.5rem); /* --sw-edge, of the bar's own width */
   }
 
   .lc-navbar__logo { height: 1.25rem; }
@@ -407,7 +437,7 @@
 
   .mark-hero__mark {
     margin-inline: var(--sw-edge);
-    block-size: round(up, calc((100vw - 2 * var(--sw-edge)) / 6.4488), 1rlh);
+    block-size: round(up, calc((var(--sw-page) - 2 * var(--sw-edge)) / 6.4488), 1rlh);
     background: var(--color-white);
     mask: url("/images/rdmkit.svg") left top / 100% auto no-repeat;
   }
@@ -454,7 +484,7 @@
     opacity: 0.6;
   }
 
-  @media (min-width: 64rem) {
+  @container sw-page (min-width: 56.875rem) {
     .mark-hero__heading { grid-column: 1 / span 8; grid-row: 1 / span 2; }
     .mark-hero__side { grid-column: 9 / -1; grid-row: 1; }
     .mark-hero__specs { grid-column: 9 / -1; grid-row: 2; font-size: var(--rdm-step-0); }
@@ -480,7 +510,7 @@
     margin-block-start: 1rlh;
   }
 
-  @media (min-width: 64rem) {
+  @container sw-page (min-width: 56.875rem) {
     .grid-lab__intro,
     .swiss-index__intro { grid-column: 5 / -1; }
   }
@@ -491,7 +521,7 @@
     margin-block-start: 2rlh;
   }
 
-  @media (min-width: 52rem) {
+  @container sw-page (min-width: 46.2rem) {
     .grid-lab__sheets { grid-template-columns: 1fr 1fr; }
   }
 
@@ -584,7 +614,7 @@
     margin: 0;
   }
 
-  @media (min-width: 64rem) {
+  @container sw-page (min-width: 56.875rem) {
     .swiss-index__number { grid-column: 1; }
     .swiss-index__name { grid-column: 2 / span 3; }
     .swiss-index__title { grid-column: 5 / span 3; }
@@ -641,7 +671,7 @@
 
   .type-poster__column > * + p { margin-block-start: 0; }
 
-  @media (min-width: 52rem) {
+  @container sw-page (min-width: 46.2rem) {
     .type-poster__columns { grid-template-columns: repeat(3, 1fr); }
   }
 
@@ -652,8 +682,8 @@
     justify-content: space-between;
     align-items: end;
     margin-block: 3rlh 0;
-    padding-block-end: round(up, 4vw, 1rlh);
-    font-size: 25.5vw;
+    padding-block-end: round(up, 0.04 * var(--sw-page), 1rlh);
+    font-size: calc(0.255 * var(--sw-page));
     font-weight: 700;
     line-height: 1;
     letter-spacing: -0.06em;
@@ -701,20 +731,20 @@
   .column-stripes__heading {
     margin: 0;
     padding-inline: var(--sw-edge);
-    font-size: round(down, 26vw, 1px);
+    font-size: round(down, 0.26 * var(--sw-page), 1px);
     font-weight: 700;
     line-height: round(up, 0.95em, 1rlh);
     letter-spacing: -0.06em;
     white-space: nowrap;
   }
 
-  @media (min-width: 52rem) {
+  @container sw-page (min-width: 46.2rem) {
     .column-stripes__layer { padding-block-start: 0; }
     .column-stripes__layer > * { grid-area: 1 / 1; }
     .column-stripes__items { grid-template-columns: repeat(3, 1fr); }
     .column-stripes__item {
       padding-inline: var(--sw-gap);
-      padding-block-end: calc(1rlh + round(up, 25vw, 1rlh));
+      padding-block-end: calc(1rlh + round(up, 0.25 * var(--sw-page), 1rlh));
     }
     .column-stripes__item:first-child { padding-inline-start: var(--sw-edge); }
     /* one word over the three bands: white where it crosses the dark ones, ink on amber */
@@ -747,7 +777,7 @@
   .overprint__type {
     isolation: isolate;
     margin-block-start: 1rlh;
-    font-size: 31vw;
+    font-size: calc(0.31 * var(--sw-page));
     font-weight: 700;
     line-height: 1;
     letter-spacing: -0.06em;
@@ -777,7 +807,7 @@
   .overprint__aside a { text-decoration: underline; text-underline-offset: 0.2em; }
   .overprint__aside { margin-block-start: 2rlh; max-inline-size: 34ch; }
 
-  @media (min-width: 64rem) {
+  @container sw-page (min-width: 56.875rem) {
     .overprint__aside {
       position: absolute;
       inset-block-end: 2rlh;
@@ -952,7 +982,7 @@
     padding: 0;
     text-box: normal;
     color: var(--color-white);
-    font-size: min(31vw, 30rem);
+    font-size: min(0.31 * var(--sw-page), 30rem);
     letter-spacing: -0.06em;
     line-height: 1;
     /* white plates let the amber and the photo show through */
@@ -977,7 +1007,7 @@
   }
 
   /* beside what hangs below the last line, not under it */
-  @media (min-width: 40rem) {
+  @container sw-page (min-width: 35.5rem) {
     .poster-title__subtitle { text-align: end; }
   }
 
@@ -1090,7 +1120,7 @@
   .element-sheet__specimen > :first-child { margin-block-start: 0; }
   .element-sheet__specimen > form > * + * { margin-block-start: 1rlh; }
 
-  @media (min-width: 64rem) {
+  @container sw-page (min-width: 56.875rem) {
     .element-sheet__tags,
     .element-sheet__body { grid-row: 1; }
 

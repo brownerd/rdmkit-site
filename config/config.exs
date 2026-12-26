@@ -13,8 +13,9 @@ config :layercaker,
   forms: [from: "My Site <no-reply@example.com>", delivery: Layercaker.Forms.Delivery.Log],
   markdown_rules: [:no_images, :no_headings, :no_tables, max_code_lines: 2],
   settings: Rdmkit.Settings,
-  # rdmkit styles the prose in the editor's previews as on the page
-  preview_class: "rdm"
+  # the classes of <main> in Layouts.site, so the editor's previews look like the page:
+  # rdmkit's prose, and this site's columns and sizes (assets/css/site.css)
+  preview_class: "rdm sw-page"
 
 # the site's look: colors, fonts, type (config/theme.exs)
 config :layercaker, Config.Reader.read!(Path.expand("theme.exs", __DIR__))[:layercaker]

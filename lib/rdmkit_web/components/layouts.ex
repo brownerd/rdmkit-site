@@ -30,7 +30,7 @@ defmodule RdmkitWeb.Layouts do
     <Layercaker.Components.SiteFrame.site_frame current={@conn.request_path}>
       <%!-- rdm: everything inside sits on rdmkit's vertical grid. The h1 is the page's
            title layer --%>
-      <main id="main-content" class={["rdm", @aside != [] && "sw-with-aside"]}>
+      <main id="main-content" class={["rdm sw-page", @aside != [] && "sw-with-aside"]}>
         {render_slot(@aside)}
         {render_slot(@inner_block)}
       </main>
