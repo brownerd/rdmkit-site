@@ -7,6 +7,7 @@
   /* one of the twelve columns, and where text starts: column five, flush left */
   --sw-col: calc((100vw - 2 * var(--sw-edge) - 11 * var(--sw-gap)) / 12);
   --sw-hang: 0px;
+  --sw-plate: round(down, min(1rlh, var(--sw-edge)) / 3, 1px);
   --sw-serif: "IBM Plex Serif", ui-serif, Georgia, serif;
   --rdm-radius: 0;
   --lc-gutter: 0px;
@@ -18,6 +19,13 @@
   :root {
     --sw-hang: calc(4 * (var(--sw-col) + var(--sw-gap)));
   }
+}
+
+/* a color, so a button's front plate can fade to solid */
+@property --sw-front {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
 }
 
 @layer base {
@@ -66,17 +74,60 @@
     align-items: center;
     block-size: 2rlh;
     padding-inline: 1.25rem;
-    color: var(--color-paper);
-    background: var(--color-ink);
     font-weight: 600;
     text-decoration: none;
-    transition: color 0.15s, background-color 0.15s;
   }
 
-  .sw-button:hover,
-  .sw-button:focus-visible {
-    color: var(--color-ink);
-    background: var(--color-amber);
+  /* Every button on the pages: an outline with three plates fanned out behind it, each
+     fainter than the last (the radicolor.com button). They close into one solid block on
+     hover, and stay closed while a button is pressed in. All of it is the button's own
+     background and shadows, because an <input> has no ::before. A step is a third of a
+     row, so the last plate is one row down, and never past the edge of a phone's screen */
+  .sw-button,
+  .lc-ui-button--primary,
+  .element-sheet__layer :is(button, input:is([type="submit"], [type="button"], [type="reset"])) {
+    --plate: var(--rdm-ink, var(--color-ink));
+    --ground: var(--rdm-paper, var(--color-paper));
+    --sw-front: color-mix(in srgb, var(--plate) 75%, var(--ground));
+    border: 0;
+    border-radius: 0;
+    color: var(--ground);
+    background: linear-gradient(var(--sw-front) 0 0) calc(-1 * var(--sw-plate)) var(--sw-plate) / 100% 100% no-repeat;
+    box-shadow:
+      inset 0 0 0 4px var(--plate),
+      calc(-1 * var(--sw-plate)) var(--sw-plate) 0 var(--sw-front),
+      calc(-2 * var(--sw-plate)) calc(2 * var(--sw-plate)) 0 color-mix(in srgb, var(--plate) 38%, var(--ground)),
+      calc(-3 * var(--sw-plate)) calc(3 * var(--sw-plate)) 0 color-mix(in srgb, var(--plate) 12%, var(--ground));
+    cursor: pointer;
+    transition: --sw-front 0.2s ease, background-position 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .sw-button:is(:hover, :focus-visible, [aria-pressed="true"]),
+  .lc-ui-button--primary:is(:hover, :focus-visible),
+  .element-sheet__layer :is(button, input:is([type="submit"], [type="button"], [type="reset"])):is(:hover, :focus-visible) {
+    --sw-front: var(--plate);
+    color: var(--ground);
+    /* the whole background, because Layercaker's button sets its own on hover */
+    background: linear-gradient(var(--sw-front) 0 0) 0 0 / 100% 100% no-repeat;
+    box-shadow:
+      inset 0 0 0 4px var(--plate),
+      0 0 0 var(--plate),
+      0 0 0 var(--plate),
+      0 0 0 var(--plate);
+  }
+
+  /* nothing behind it to press */
+  .element-sheet__layer button:disabled {
+    color: var(--plate);
+    background: none;
+    box-shadow: inset 0 0 0 4px var(--plate);
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sw-button,
+    .lc-ui-button--primary,
+    .element-sheet__layer :is(button, input) { transition: none; }
   }
 
   :is(a, button, summary):focus-visible {
@@ -340,7 +391,8 @@
 
   .mark-hero__layer {
     padding-block: 1rlh 0;
-    overflow: clip;
+    /* sideways only: on a phone the button's plates reach below the layer */
+    overflow-x: clip;
   }
 
   .mark-hero__mark {
@@ -792,20 +844,9 @@
   .type-lesson__do {
     display: flex;
     flex-wrap: wrap;
-    gap: 1rlh 0.5rem;
-  }
-
-  .type-lesson__do button {
-    border: 0;
-    cursor: pointer;
-    color: var(--color-ink);
-    background: var(--color-amber);
-  }
-
-  .type-lesson__do button:hover,
-  .type-lesson__do button[aria-pressed="true"] {
-    color: var(--color-paper);
-    background: var(--color-ink);
+    /* room for the buttons' plates, beside and below */
+    gap: 2rlh 1.5rlh;
+    padding-block-end: 1rlh;
   }
 
   .type-lesson__do button[aria-pressed="true"]::before {
@@ -831,7 +872,6 @@
       .type-lesson__step { padding-block: 0; }
       .type-lesson__step > *,
       .type-lesson__prose > * { margin-block: 0; }
-      .type-lesson__do { row-gap: 0; }
       .type-lesson__title h2 { line-height: 1.2; }
     }
 
@@ -858,6 +898,9 @@
       max-inline-size: none;
       margin-inline: 0;
     }
+
+    /* flush with the window, the plates would be outside it */
+    #main-content .type-lesson:not([data-done~="measure"]) .type-lesson__do { padding-inline-start: calc(3 * var(--sw-plate)); }
 
     #main-content .type-lesson:not([data-done~="measure"]) .type-lesson__prose > * { max-inline-size: none; }
 
@@ -1098,7 +1141,7 @@
   .element-sheet__buttons {
     display: flex;
     flex-wrap: wrap;
-    gap: 1rlh 0.75rem;
+    gap: 2rlh 1.5rlh;
   }
 
   .element-sheet__body summary { cursor: pointer; }
@@ -1113,7 +1156,7 @@
 
   .element-sheet__dialog {
     margin: auto;
-    padding: 1rlh 2rem;
+    padding: 1rlh 2rem 2rlh; /* the button's plates take one of the rows below it */
     color: var(--color-ink);
     background: var(--color-paper);
     border: 0;
