@@ -88,8 +88,6 @@
   --lc-button-secondary-bg: var(--color-secondary);
   --lc-button-secondary-fg: var(--color-secondary-content);
   --lc-button-secondary-hover: color-mix(in oklab, var(--color-secondary) 85%, var(--color-secondary-content));
-  --lc-quote-bg: color-mix(in oklab, var(--color-accent) 10%, var(--color-base-100, #fff));
-  --lc-quote-fg: color-mix(in oklab, var(--color-accent) 40%, var(--color-base-content, #111));
   --lc-search-mark-color: var(--color-accent);
   --lc-form-ok: color-mix(in oklab, var(--color-success) 45%, var(--color-base-content, #111));
   --lc-disclaimer-bg: color-mix(in oklab, var(--color-warning) 18%, var(--color-base-100, #fff));
