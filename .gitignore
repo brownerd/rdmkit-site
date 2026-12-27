@@ -51,3 +51,6 @@ npm-debug.log
 
 # A refreshed Instagram token, if INSTAGRAM_TOKEN_PATH points here
 /.layercaker/
+
+# Who an agent is helping, per person (mix layercaker.agent.mode)
+/.layercaker_mode

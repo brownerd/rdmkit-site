@@ -444,6 +444,34 @@ Layercaker is a file-based CMS for Phoenix. Pages are `.exs` files in
 compiles, and served read-only from memory. There is no database, and the
 editor (`/admin`) only runs in development.
 
+### Who you are helping
+
+Check the mode first: `Layercaker.Agent.mode()` (through `project_eval`), or
+`mix layercaker.agent.mode`. It is `:developer` unless the person set `:content`.
+
+- `:developer`: everything in these rules.
+- `:content`: an editor. Edit content (`priv/content`) through the admin or the
+  files. Don't change code, tests, config, dependencies or the layers' modules, and
+  don't run commands that change the project. If the request needs code, say so and
+  stop: a developer makes that change. `mix layercaker.check.content_only` shows
+  whether a branch changes anything but content (CI may run it).
+
+In content mode, also:
+
+- **Photos and other files** they give you: copy them to `priv/static/uploads/`, with a
+  name that says what's in it (`red-bicycle.jpg`), and use `/uploads/red-bicycle.jpg`.
+  Look at the photo and write its alt text, and tell them what you wrote.
+- **Checks**: `mix layercaker.health`, `mix layercaker.links`, and `mix layercaker.markdown`
+  when markdown rules are on. Don't run `mix precommit` or `mix test`: they're a
+  developer's, and a test can fail because the content changed.
+- **Only what they asked for.** Don't add a caption, a link or a section on your own:
+  suggest it.
+- **Times** they give are in their own time zone. Files hold UTC, so convert, and say the
+  day, time and time zone it goes live.
+- **Answer in plain words**: what changed on the site, where to see it, and what they need
+  to decide. Leave out file names, code and test results unless they ask.
+- **Commit or push only when they ask**, and only the files you changed.
+
 ### Content is data
 
 - A content file is a plain Elixir map. It is read as data, never evaluated,
@@ -451,9 +479,13 @@ editor (`/admin`) only runs in development.
   the file.
 - Edit content through the admin or by editing the file. Both are fine. Run
   the checks below afterwards.
-- A slug follows the title. Change the **title** to rename an entry: the file
-  is renamed and the old address is kept as an alias that redirects. Don't
-  rename content files by hand.
+- A slug follows the title. To rename an entry, change its title in the admin, or run
+  `mix layercaker.rename docs maps "Adding a map"`: the file is renamed and the old address
+  is kept as an alias that redirects. Changing `title` in the file doesn't do that, so
+  don't, and don't rename content files by hand.
+- A collection with `:editable` in its `:tags` has its groups in `_groups.exs`, next to its
+  entries. Entries hold a group's `id`: change a `name` there, never an `id`. To remove a
+  group, use **Edit groups** in the admin, which moves its entries.
 - Don't hand-edit what the editor manages: `metadata.position` (a custom
   order), `metadata.aliases` (old addresses) and `metadata.updated_at`.
   Layer and item `key`s aren't stored in files.
@@ -472,14 +504,33 @@ editor (`/admin`) only runs in development.
   `gen.collection`, `gen.entry` and `gen.pages` (serves a pages collection at
   `/:slug`). With more than one layer registry, pass `--registry` to
   `gen.layer`: it stops rather than guess.
+- After making a layer, think about what could go wrong with its content once it's
+  online. Site health already covers images, links, headings and markdown. If the layer
+  has a rule of its own (a date that passes, a price without a currency), suggest a
+  `health_issues/1` to the person, and add it with a test if they agree: see
+  "A health check of its own" in `Layercaker.Layer`. What must never be saved goes in
+  the changeset.
 - Moving content in from another site or format: `mix layercaker.import`
   (see `guides/migrating-content.md`), not a one-off script. A heading deeper
-  than `h3` is a Heading layer (it has a level); `mix layercaker.doctor` checks
+  than `h3` is a Sub Sub (`h4`), Sub Sub Sub (`h5`) or Sub Sub Sub Sub Heading
+  (`h6`): every heading layer has a fixed level; `mix layercaker.doctor` checks
   the project's setup.
 - If the project turns on markdown rules (`config :layercaker,
   :markdown_rules`), follow them: they move headings, tables, images and long
   code blocks out of markdown into layers. `mix layercaker.markdown --fix`
   moves headings, tables and code for you.
+- The site's look (colors, fonts, corners, shadows, code and slide colors) is in
+  `config/theme.exs` when the site has one (`Layercaker.SiteTheme`). Change it there,
+  run `mix layercaker.gen.theme`, and restart the server (not needed when
+  `config/dev.exs` has `Layercaker.ThemeWatcher`: it applies changes on save); don't edit
+  `assets/css/theme.css`, and use the palette's names rather than new hex values.
+  The admin's colors are separate: `config :layercaker, :admin_theme`.
+- `assets/vendor/rdmkit`, when it's there, is rdmkit's own code (typography on a vertical
+  grid): don't edit it, `mix layercaker.rdmkit` replaces it. Space in CSS is whole rows then,
+  in `rlh`.
+- In a layer's CSS, use container queries (`container-type: inline-size` on its root,
+  `@container`, `cqi`), not `@media` widths, `md:` or `vw`: the editor's preview is only a
+  part of the window. Style by class, not by `main`, which the preview doesn't have.
 - Every image needs alt text, next to its `image_path` field.
 - Other services (a form, a calendar, a player) go in the Embed layer, which
   keeps only an `https` address from a listed service. A link that looks like
@@ -504,12 +555,14 @@ editor (`/admin`) only runs in development.
   advice). It checks links, SEO, accessibility, headings, setup and more.
 - `mix layercaker.links` for broken links, and `mix layercaker.markdown` when
   markdown rules are on.
-- `mix precommit` (it runs the health check).
+- `mix precommit` (it runs the health check), but not in content mode.
 
 ### With Tidewave
 
 - Run the checks in the live app: `Layercaker.Health.run()` through
   `project_eval` (reject `severity: :note` to see what needs action).
+  `Layercaker.Health.to_data/1` turns an issue into plain data with the entry's
+  content `"file"`. Outside the app, `mix layercaker.health --json` prints the same.
 - Read a layer's docs with `get_docs` before using its fields, and look at a
   collection with `MyApp.Pages.list()`.
 - Config and module changes need a server restart. Tidewave's restart keeps
