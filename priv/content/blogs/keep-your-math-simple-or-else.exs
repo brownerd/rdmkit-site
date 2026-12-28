@@ -28,6 +28,12 @@
     },
     %{
       data: %{
+        __type__: :post_author,
+        author: "brownerd"
+      }
+    },
+    %{
+      data: %{
         __type__: :text_content,
         markdown: """
         I tested fractional numbers in Chrome, and you might be surprised to know that only quarters performed as expected. Heights of `100.25px`, `100.5px` and `100.75px` rendered just as I set them. Chrome did not like any of the others: 100.1, 100.2, 100.3, 100.4, 100.6, 100.7, 100.8 or 100.9. The height set in the CSS didn't match the height in the browser.

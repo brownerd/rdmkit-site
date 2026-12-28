@@ -26,6 +26,12 @@
     },
     %{
       data: %{
+        __type__: :post_author,
+        author: "brownerd"
+      }
+    },
+    %{
+      data: %{
         __type__: :text_content,
         markdown: """
         A rem is a "root em." It is relative to the font size you give the root element, and the root element is the `html` tag. In CSS you can select it with `html {}` or `:root {}`. Both select the same thing, but `:root` has a higher specificity, so it beats styles set on `html`, according to [MDN](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:root). Geez. There's always so much to unwind in web development.

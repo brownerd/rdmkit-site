@@ -28,6 +28,12 @@
     },
     %{
       data: %{
+        __type__: :post_author,
+        author: "brownerd"
+      }
+    },
+    %{
+      data: %{
         __type__: :text_content,
         markdown: """
         You are free to use any typeface you want. Just know that picking a font is like choosing a voice for the text to be read in. And understand that a font might be heard differently depending on the group that reads it.

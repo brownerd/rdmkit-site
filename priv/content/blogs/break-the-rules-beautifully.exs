@@ -28,6 +28,12 @@
     },
     %{
       data: %{
+        __type__: :post_author,
+        author: "brownerd"
+      }
+    },
+    %{
+      data: %{
         __type__: :text_content,
         markdown: """
         The page numbers are from Robert Bringhurst's *The Elements of Typographic Style*.

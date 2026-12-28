@@ -28,6 +28,12 @@
     },
     %{
       data: %{
+        __type__: :post_author,
+        author: "brownerd"
+      }
+    },
+    %{
+      data: %{
         __type__: :text_content,
         markdown: """
         Let's keep this simple. In our stylesheets, there are only three things we need to do.

@@ -27,6 +27,12 @@
     },
     %{
       data: %{
+        __type__: :post_author,
+        author: "brownerd"
+      }
+    },
+    %{
+      data: %{
         __type__: :text_simple_section_heading,
         heading: "Small jobs"
       }

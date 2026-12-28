@@ -27,6 +27,12 @@
     },
     %{
       data: %{
+        __type__: :post_author,
+        author: "brownerd"
+      }
+    },
+    %{
+      data: %{
         __type__: :text_content,
         markdown: """
         For years, a baseline grid on the web came with a table. For each font: its ascent, its descent, its cap height, its units per em. You measured the font, typed in the numbers, and worked out how far to push the text. Then someone changed the font.

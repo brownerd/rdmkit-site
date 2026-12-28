@@ -27,6 +27,12 @@
     },
     %{
       data: %{
+        __type__: :post_author,
+        author: "brownerd"
+      }
+    },
+    %{
+      data: %{
         __type__: :text_content,
         markdown: """
         Please don't think that a baseline grid needs to be followed to be a great site. It doesn't. I just find that using one makes it easy for me to figure out what the vertical spacing should be. And I just enjoy setting type. You are free to set type however you want. Much respect to each and every one of you. (ノ°ο°)ノ wootWOOT !!!

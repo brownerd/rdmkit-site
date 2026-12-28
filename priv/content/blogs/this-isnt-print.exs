@@ -27,6 +27,12 @@
     },
     %{
       data: %{
+        __type__: :post_author,
+        author: "brownerd"
+      }
+    },
+    %{
+      data: %{
         __type__: :text_content,
         markdown: """
         The nature of print is different from the nature of the web. We should take a moment to reassess how the typography could, or should, be different between the two.

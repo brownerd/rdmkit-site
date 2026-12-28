@@ -28,6 +28,12 @@
     },
     %{
       data: %{
+        __type__: :post_author,
+        author: "brownerd"
+      }
+    },
+    %{
+      data: %{
         __type__: :text_content,
         markdown: """
         This site runs on Layercaker, and its layers were built for rdmkit: every one of them a whole number of rows tall. So we put all of them on one page, ran the checker, and expected a small number.

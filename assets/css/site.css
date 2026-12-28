@@ -167,11 +167,14 @@
 
   /* -- Layercaker's layers, set flush left on the twelve columns ------------------ */
 
-  .sw-page > .lc-heading-layer .lc-measure,
+  .sw-page > :is(.lc-heading-layer, .lc-list-works__layer) .lc-measure,
   .sw-page > .lc-banner .lc-banner__content,
-  .sw-page > :is(.lc-list-collection__layer, .lc-ui-publishing__layer, .lc-post-author__layer) > * {
+  .sw-page > :is(.lc-list-collection__layer, .lc-ui-publishing__layer, .lc-post-author__layer, .lc-image-avatar__layer) > *,
+  .sw-page > .lc-list-works__layer > .lc-list-collection__layer > * {
     max-width: none;
   }
+
+  .sw-page > .lc-image-avatar__layer > * { padding-inline: 0; }
 
   .sw-page .lc-heading-layer .lc-measure,
   .sw-page .lc-banner__content {
@@ -196,7 +199,7 @@
     .lc-text-accordion__measure, .lc-text-disclaimer__measure, .lc-ui-button__content),
   .sw-page .lc-code__layer--textblock > *,
   .sw-page .lc-image__layer--textblock .lc-image__figure,
-  .sw-page > :is(.lc-ui-publishing__layer, .lc-post-author__layer) > * {
+  .sw-page > :is(.lc-ui-publishing__layer, .lc-post-author__layer, .lc-image-avatar__layer) > * {
     margin-inline: calc(var(--sw-edge) + var(--sw-hang)) var(--sw-edge);
   }
 
@@ -210,7 +213,8 @@
 
   /* room to breathe: two rows over a title, three over a section, four before the footer */
   .sw-page > .lc-banner { padding-block: 2rlh 1rlh; }
-  .sw-page > .lc-text-simple-section-heading__layer { padding-block-start: 3rlh; }
+  .sw-page > .lc-text-simple-section-heading__layer,
+  .sw-page > .lc-list-works__layer > .lc-heading-layer { padding-block-start: 3rlh; }
   .sw-page:not(:has(> .mark-hero__layer, > .element-sheet__layer:last-child)) { padding-block-end: 4rlh; }
   .sw-page > .lc-text-quote__layer,
   .sw-page > .lc-image__layer--fullwidth { margin-block-start: 2rlh; }

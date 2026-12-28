@@ -135,6 +135,12 @@
           }
         ]
       }
+    },
+    %{
+      data: %{
+        __type__: :post_author,
+        author: "brownerd"
+      }
     }
   ]
 }
