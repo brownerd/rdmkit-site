@@ -16,6 +16,7 @@
         First author is a sample entry for Authors. Edit it, or delete it, in the admin.
         """
       }
-    }
+    },
+    %{data: %{__type__: :list_works}}
   ]
 }

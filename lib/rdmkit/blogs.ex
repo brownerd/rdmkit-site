@@ -12,6 +12,8 @@ defmodule Rdmkit.Blogs do
     public_path: "/blog/:slug",
     order: :newest,
     config: {:rdmkit, :blog_path},
+    # who posts are credited to, in the Author layer (Layercaker.Attribution)
+    attributed_to: [author: Rdmkit.Authors],
     admin_columns: [:title, {"Author", &Layercaker.Authors.name_of/1}, :status],
     seo: [
       type: :article,
