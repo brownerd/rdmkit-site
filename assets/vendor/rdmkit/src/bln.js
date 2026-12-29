@@ -16,12 +16,16 @@
 //   skip       a selector for things to leave alone (default: [data-bln-skip], and
 //              daisyUI's buttons, badges, kbds, tabs and dividers)
 //
+// Text in a box with CSS zoom is checked against rows that start at the top of that box
+// (or at the origin, if that's in the box too), and is measured in the box's own px.
+//
 // Loose headings (data-rdm-headings="loose") are checked by their last baseline only:
 // the lines above it are meant to be off the grid.
 //
 // Inside fields, buttons and media nothing is checked: their text is centred in a box
 // that is on the grid, not on a baseline.
 import { isLoose } from "./headings.js";
+import { gridOf, gridTop, ownHeight } from "./zoom.js";
 
 export default function bln(opts = {}) {
   const {
@@ -39,7 +43,7 @@ export default function bln(opts = {}) {
     const probe = document.createElement("div");
     probe.style.cssText = `position:absolute;visibility:hidden;height:${css};`;
     document.body.appendChild(probe);
-    const height = probe.getBoundingClientRect().height;
+    const height = ownHeight(probe);
     probe.remove();
     return height;
   }
@@ -77,7 +81,8 @@ export default function bln(opts = {}) {
     clear();
     const unit = parseFloat(getComputedStyle(document.documentElement).lineHeight) || px("1lh");
     const baseline = px("var(--rdm-baseline, calc(0.5rlh + 0.5rcap))");
-    const originTop = origin ? origin.getBoundingClientRect().top + scrollY : 0;
+    const topOf = (grid) =>
+      origin && (!grid.zoomed || grid.box.contains(origin)) ? origin.getBoundingClientRect().top : gridTop(grid);
 
     const elements = [...root.querySelectorAll("*")].filter(holdsText);
 
@@ -93,7 +98,8 @@ export default function bln(opts = {}) {
 
     // How far a baseline is from the nearest grid baseline, signed
     const distance = (probe) => {
-      const y = probe.getBoundingClientRect().bottom + scrollY - originTop - baseline;
+      const grid = gridOf(probe.parentElement);
+      const y = (probe.getBoundingClientRect().bottom - topOf(grid)) / grid.zoom - baseline;
       const off = ((y % unit) + unit) % unit;
       return off > unit / 2 ? off - unit : off;
     };

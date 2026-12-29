@@ -1,6 +1,6 @@
 {
   "name": "@brownerd/rdmkit",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Web typography on a strict vertical grid, with rlh and text-box-trim. Plain CSS and JS, or with Tailwind v4 and daisyUI 5.",
   "keywords": [
     "typography",

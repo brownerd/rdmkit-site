@@ -109,6 +109,11 @@ export default function vrt(opts) {
     mutationObserver.observe(host, { attributes: true, attributeFilter: ["data-vrt", "style"] });
   }
 
+  // An element's height in its own px, fractions included. getBoundingClientRect() is in
+  // screen px, so inside a zoomed or scaled target it would have the zoom in it already,
+  // and the grid (drawn inside the target) would be zoomed twice.
+  const ownHeight = (elem) => parseFloat(getComputedStyle(elem).height);
+
   // The root's line height in px. "normal" has no fixed value, so it's measured.
   function baselineUnit() {
     const lineHeight = parseFloat(getComputedStyle(host || document.documentElement).lineHeight);
@@ -118,7 +123,7 @@ export default function vrt(opts) {
     probe.textContent = "x";
     probe.style.cssText = "position:absolute;visibility:hidden;";
     (host || document.documentElement).appendChild(probe);
-    const height = probe.getBoundingClientRect().height;
+    const height = ownHeight(probe);
     probe.remove();
     return height;
   }
@@ -130,7 +135,7 @@ export default function vrt(opts) {
     probe.style.cssText =
       "position:absolute;visibility:hidden;height:var(--rdm-baseline, calc(0.5rlh + 0.5rcap));";
     (host || document.body).appendChild(probe);
-    const height = probe.getBoundingClientRect().height;
+    const height = ownHeight(probe);
     probe.remove();
     return height;
   }

@@ -26,6 +26,7 @@
 // Returns { refresh, destroy }: refresh() measures every element again; destroy() stops
 // watching and gives the elements back their own heights.
 import { isLoose, looseHeadings } from "./headings.js";
+import { ownHeight } from "./zoom.js";
 
 export default function rdm(selector = ".rdm-snap, [data-rdm]", opts = {}) {
   const { round = "down", unit: fixedUnit = null } = opts;
@@ -43,7 +44,7 @@ export default function rdm(selector = ".rdm-snap, [data-rdm]", opts = {}) {
     probe.textContent = "x";
     probe.style.cssText = "position:absolute;visibility:hidden;";
     document.documentElement.appendChild(probe);
-    const height = probe.getBoundingClientRect().height;
+    const height = ownHeight(probe);
     probe.remove();
     return height;
   }
@@ -68,8 +69,8 @@ export default function rdm(selector = ".rdm-snap, [data-rdm]", opts = {}) {
     for (const elem of visible) elem.style.height = "";
 
     const heights = visible.map((elem) => {
-      const { width, height } = elem.getBoundingClientRect();
-      return { elem, width, height };
+      const { width } = elem.getBoundingClientRect();
+      return { elem, width, height: ownHeight(elem) };
     });
 
     for (const { elem, width, height } of heights) {

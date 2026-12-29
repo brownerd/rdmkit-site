@@ -15,6 +15,7 @@
 // Measured again when the window resizes, web fonts load, or content is added.
 // Returns { refresh, destroy }; destroy() puts every block back where it was.
 import { isLoose } from "./headings.js";
+import { gridOf, gridTop, ownHeight } from "./zoom.js";
 
 export default function ndg(opts = {}) {
   const {
@@ -30,7 +31,7 @@ export default function ndg(opts = {}) {
     const probe = document.createElement("div");
     probe.style.cssText = `position:absolute;visibility:hidden;height:${css};`;
     document.body.appendChild(probe);
-    const height = probe.getBoundingClientRect().height;
+    const height = ownHeight(probe);
     probe.remove();
     return height;
   }
@@ -88,8 +89,11 @@ export default function ndg(opts = {}) {
 
     // The distance to the nearest grid baseline, rounded to 1/64px like layout is
     const shifts = new Map();
+    const grids = new Map();
     elements.forEach((elem, i) => {
-      const y = probes[i].getBoundingClientRect().bottom + scrollY - baseline;
+      const grid = gridOf(elem);
+      grids.set(elem, grid);
+      const y = (probes[i].getBoundingClientRect().bottom - gridTop(grid)) / grid.zoom - baseline;
       const off = ((y % unit) + unit) % unit;
       const shift = off > unit / 2 ? unit - off : -off;
       shifts.set(elem, Math.round(shift * 64) / 64);
@@ -97,11 +101,14 @@ export default function ndg(opts = {}) {
     for (const probe of probes) probe.remove();
     mutationObserver.takeRecords();
 
-    // A nudged ancestor already moves its children, so take its shift off theirs
+    // A nudged ancestor already moves its children, so take its shift off theirs (but not
+    // from outside a zoomed box, or the box itself: those move the box's grid too)
     for (const elem of elements) {
       let shift = shifts.get(elem);
-      for (let up = elem.parentElement; up; up = up.parentElement) {
-        if (shifts.has(up)) shift -= shifts.get(up);
+      const { box } = grids.get(elem);
+      for (let up = elem; up !== box; ) {
+        up = up.parentElement;
+        if (up !== box && shifts.has(up)) shift -= shifts.get(up);
       }
       if (Math.abs(shift) < 0.01) shift = 0;
       if (!nudged.has(elem)) nudged.set(elem, { position: elem.style.position });

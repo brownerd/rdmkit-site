@@ -46,7 +46,7 @@ const adminReady =
 const rdmkit = rdmkitLive({
   dev: true,
   grid: {
-    target: "#entry-preview, #settings-preview, body:not(:has(#settings-preview)) .lc-shell",
+    target: "#entry-preview .lc-site, #settings-preview .lc-site, body:not(:has(#settings-preview)) .lc-shell",
     aboveColor: "#b83547",
     belowColor: "#b83547",
   },
